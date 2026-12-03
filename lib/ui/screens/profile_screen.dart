@@ -356,7 +356,7 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ACCOUNT SETTINGS',
+                  'SETTINGS',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.5),
                     fontSize: 12,
@@ -553,16 +553,12 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
                     }
                   }
                 }),
-              ],
-            ),
-          ),
-
-          GlassCardWidget(
-            padding: const EdgeInsets.all(20),
-            margin: const EdgeInsets.only(bottom: 30),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+                const SizedBox(height: 22),
+                Container(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+                const SizedBox(height: 18),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
