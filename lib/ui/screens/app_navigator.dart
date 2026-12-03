@@ -86,6 +86,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
+  final Set<int> _visitedTabs = {0};
 
   @override
   void initState() {
@@ -154,18 +155,24 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                       enabled: _currentIndex == 0,
                       child: const DashboardScreen(),
                     ),
-                    TickerMode(
-                      enabled: _currentIndex == 1,
-                      child: const AccountsScreen(),
-                    ),
-                    TickerMode(
-                      enabled: _currentIndex == 2,
-                      child: AnalyticsScreen(isActive: _currentIndex == 2),
-                    ),
-                    TickerMode(
-                      enabled: _currentIndex == 3,
-                      child: const CategoriesScreen(),
-                    ),
+                    _visitedTabs.contains(1)
+                        ? TickerMode(
+                            enabled: _currentIndex == 1,
+                            child: const AccountsScreen(),
+                          )
+                        : const SizedBox.shrink(),
+                    _visitedTabs.contains(2)
+                        ? TickerMode(
+                            enabled: _currentIndex == 2,
+                            child: AnalyticsScreen(isActive: _currentIndex == 2),
+                          )
+                        : const SizedBox.shrink(),
+                    _visitedTabs.contains(3)
+                        ? TickerMode(
+                            enabled: _currentIndex == 3,
+                            child: const CategoriesScreen(),
+                          )
+                        : const SizedBox.shrink(),
                   ],
                 ),
               ),
@@ -176,6 +183,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               onTap: (index) {
                 setState(() {
                   _currentIndex = index;
+                  _visitedTabs.add(index);
                 });
                 // Always reset FAB to visible when switching tabs
                 FloatingActionButtonMorph.showNotifier.value = true;

@@ -587,6 +587,16 @@ class MonthTransactionsView extends StatelessWidget {
       );
     }
 
+    final Map<String, int> keyIndexMap = {};
+    for (int i = 0; i < transactions.length; i++) {
+      final item = transactions[i];
+      if (item is String) {
+        keyIndexMap['header_$item'] = i;
+      } else if (item is TransactionModel) {
+        keyIndexMap[item.id] = i;
+      }
+    }
+
     return ListView.builder(
       physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 20).copyWith(bottom: 110),
@@ -596,14 +606,7 @@ class MonthTransactionsView extends StatelessWidget {
       itemCount: transactions.length,
       findChildIndexCallback: (Key key) {
         if (key is ValueKey<String>) {
-          final val = key.value;
-          final isHeader = val.startsWith('header_');
-          final searchTarget = isHeader ? val.substring(7) : val;
-          final idx = transactions.indexWhere((element) {
-            if (isHeader) return element is String && element == searchTarget;
-            return element is TransactionModel && element.id == searchTarget;
-          });
-          return idx >= 0 ? idx : null;
+          return keyIndexMap[key.value];
         }
         return null;
       },
