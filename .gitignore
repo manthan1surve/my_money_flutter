@@ -46,5 +46,8 @@ app.*.map.json
 
 # Personal files and sensitive data
 google-services.json
+key.properties
+*.jks
+*.keystore
 *.csv
 scratch/

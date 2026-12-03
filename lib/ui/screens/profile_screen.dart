@@ -485,6 +485,25 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
                     }
                   }
                 }),
+                _buildMenuItem(Icons.privacy_tip_outlined, 'Privacy Policy & Terms', context, onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => GlassModalDialog(
+                      title: 'Privacy Policy & Terms',
+                      content: const Text(
+                        'Ducat processes your financial records and optional bank SMS/notification alerts strictly on-device. '
+                        'Data is synced only to your private authenticated Firebase account and is never sold or shared with third parties.',
+                        style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.5),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          child: Text('Close', style: GoogleFonts.fraunces(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
                 _buildMenuItem(Icons.delete_forever_outlined, 'Clear All Data', context, onTap: () async {
                   final confirm = await showDialog<bool>(
                     context: context,
