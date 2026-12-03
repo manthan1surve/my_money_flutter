@@ -96,7 +96,7 @@ class TransactionDetailsDialog extends BaseModalDialog {
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Image.asset(
-                  'assets/edit.png',
+                  'assets/edit1.png',
                   color: Colors.white,
                   width: 20,
                   height: 20,

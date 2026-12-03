@@ -454,7 +454,7 @@ class _AccountItemWidgetState extends State<_AccountItemWidget> {
                                 ),
                                 alignment: Alignment.center,
                                 child: Image.asset(
-                                  'assets/edit.png',
+                                  'assets/edit1.png',
                                   color: Colors.white70,
                                   width: 18,
                                   height: 18,

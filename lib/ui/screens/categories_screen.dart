@@ -506,7 +506,7 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget> {
                           ),
                           alignment: Alignment.center,
                           child: Image.asset(
-                            'assets/edit.png',
+                            'assets/edit1.png',
                             color: Colors.white70,
                             width: 17,
                             height: 17,

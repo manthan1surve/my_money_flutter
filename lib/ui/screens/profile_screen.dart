@@ -192,7 +192,7 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
                     shape: BoxShape.circle,
                   ),
                   child: Image.asset(
-                    'assets/edit.png',
+                    'assets/edit1.png',
                     color: Colors.white,
                     width: 12,
                     height: 12,
@@ -217,7 +217,7 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
                 child: Padding(
                   padding: const EdgeInsets.all(4.0),
                   child: Image.asset(
-                    'assets/edit.png',
+                    'assets/edit1.png',
                     color: Colors.white70,
                     width: 16,
                     height: 16,
