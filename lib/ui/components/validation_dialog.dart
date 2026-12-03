@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../base/base_dialog.dart';
+import '../base/micro_animations.dart';
 
 /// Modal dialog for validation alerts extending OO BaseModalDialog.
 class ValidationModalDialog extends BaseModalDialog {
@@ -29,16 +30,19 @@ class ValidationModalDialog extends BaseModalDialog {
   @override
   List<Widget>? buildDialogActions(BuildContext context) {
     return [
-      ElevatedButton(
-        onPressed: () => Navigator.of(context).pop(),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 10),
-          minimumSize: const Size(70, 36),
+      TactileScale(
+        pressedScale: 0.92,
+        child: ElevatedButton(
+          onPressed: () => Navigator.of(context).pop(),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 10),
+            minimumSize: const Size(70, 36),
+          ),
+          child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
         ),
-        child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
       ),
     ];
   }
@@ -76,16 +80,19 @@ class SuccessNotificationModalDialog extends BaseModalDialog {
   @override
   List<Widget>? buildDialogActions(BuildContext context) {
     return [
-      ElevatedButton(
-        onPressed: () => Navigator.of(context).pop(),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
-          minimumSize: const Size(70, 36),
+      TactileScale(
+        pressedScale: 0.92,
+        child: ElevatedButton(
+          onPressed: () => Navigator.of(context).pop(),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+            minimumSize: const Size(70, 36),
+          ),
+          child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
         ),
-        child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
       ),
     ];
   }

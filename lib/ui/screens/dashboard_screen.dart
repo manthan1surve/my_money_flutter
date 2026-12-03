@@ -6,6 +6,7 @@ import 'dart:io';
 
 import '../../core/theme.dart';
 import '../base/base_screen.dart';
+import '../base/micro_animations.dart';
 import '../components/transaction_item.dart';
 import '../../providers/app_provider.dart';
 import '../../models/models.dart';
@@ -37,6 +38,7 @@ class _DashboardScreenState extends BaseScreenState<DashboardScreen> with Single
   bool _isSyncing = false;
 
   static final DateFormat _dayHeaderFormat = DateFormat('MMM d, EEEE');
+  static final DateFormat _monthShortFormat = DateFormat('MMM');
   static final Map<int, String> _formattedDayCache = {};
 
   static String _formatDayHeader(DateTime d) {
@@ -360,7 +362,8 @@ class _DashboardScreenState extends BaseScreenState<DashboardScreen> with Single
                         ),
                         Positioned(
                           right: 0,
-                          child: GestureDetector(
+                          child: TactileScale(
+                            pressedScale: 0.90,
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(builder: (_) => const ProfileScreen()),
@@ -490,7 +493,7 @@ class _DashboardScreenState extends BaseScreenState<DashboardScreen> with Single
                           ),
                         ),
                         Text(
-                          DateFormat('MMM').format(item).toUpperCase(),
+                          _monthShortFormat.format(item).toUpperCase(),
                           style: TextStyle(
                             color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.3),
                             fontSize: isActive ? 16 : 12,

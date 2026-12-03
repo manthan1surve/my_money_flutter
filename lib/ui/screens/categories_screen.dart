@@ -8,6 +8,7 @@ import '../base/base_screen.dart';
 import '../base/base_card.dart';
 import '../base/ui_factory.dart';
 import '../base/base_dialog.dart';
+import '../base/micro_animations.dart';
 import '../components/blur_button.dart';
 import '../components/validation_dialog.dart';
 
@@ -28,6 +29,9 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
 
   @override
   String? get screenTitle => "Categories";
+
+  static final RegExp _emojiRegex =
+      RegExp(r'^[^\x00-\x7F\p{L}\p{N}\p{P}\p{Z}]+$', unicode: true);
 
   @override
   void dispose() {
@@ -58,9 +62,7 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
       return;
     }
 
-    final emojiRegex = RegExp(r'^[^\x00-\x7F\p{L}\p{N}\p{P}\p{Z}]+$', unicode: true);
-
-    if (!emojiRegex.hasMatch(icon)) {
+    if (!_emojiRegex.hasMatch(icon)) {
       _showValidationDialog('Please enter exactly one valid emoji for the icon.');
       return;
     }
@@ -145,8 +147,8 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
+                              child: TactileScale(
+                                pressedScale: 0.94,
                                 onTap: () {
                                   if (_type != 'expense') {
                                     setState(() => _type = 'expense');
@@ -167,8 +169,8 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
                               ),
                             ),
                             Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
+                              child: TactileScale(
+                                pressedScale: 0.94,
                                 onTap: () {
                                   if (_type != 'income') {
                                     setState(() => _type = 'income');
@@ -274,8 +276,7 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
                   _showValidationDialog('Name and icon cannot be empty.');
                   return;
                 }
-                final emojiRegex = RegExp(r'^[^\x00-\x7F\p{L}\p{N}\p{P}\p{Z}]+$', unicode: true);
-                if (!emojiRegex.hasMatch(icon)) {
+                if (!_emojiRegex.hasMatch(icon)) {
                   _showValidationDialog('Please enter exactly one valid emoji for the icon.');
                   return;
                 }
@@ -427,7 +428,8 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget> {
                   right: 0,
                   top: 0,
                   bottom: 0,
-                  child: GestureDetector(
+                  child: TactileScale(
+                    pressedScale: 0.92,
                     onTap: _handleRemove,
                     child: Container(
                       width: 110,
@@ -492,8 +494,8 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget> {
                       ),
                       const SizedBox(width: 8),
                       // Edit Button
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
+                      TactileScale(
+                        pressedScale: 0.88,
                         onTap: widget.onEdit,
                         child: Container(
                           width: 36,
@@ -513,8 +515,8 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget> {
                       ),
                       const SizedBox(width: 8),
                       // Toggle Delete Button
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
+                      TactileScale(
+                        pressedScale: 0.88,
                         onTap: () => setState(() => _isDeleteRevealed = !_isDeleteRevealed),
                         child: Container(
                           width: 36,

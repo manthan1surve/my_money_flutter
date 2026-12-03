@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../models/models.dart';
 import '../core/csv_parser.dart';
 import '../services/local_store.dart';
@@ -49,13 +50,28 @@ class AppProvider extends ChangeNotifier {
     // Disable Firestore SDK disk cache — LocalStore owns all persistence.
     _db.settings = const Settings(persistenceEnabled: false);
 
-    _syncPending = await LocalStore.getPendingSync();
-    _pendingDeltas = await LocalStore.loadPendingDeltas();
-    if (_pendingDeltas.isNotEmpty) {
-      _syncPending = true;
-    }
-    await _loadCurrency();
-    await _loadOnboardingStatus();
+    // Preload fonts with 200ms timeout in parallel with local data hydration while LoadingSpinner is active
+    final fontPreloadFuture = Future(() async {
+      try {
+        await GoogleFonts.pendingFonts([
+          GoogleFonts.castoro(),
+          GoogleFonts.fraunces(),
+          GoogleFonts.inter(),
+        ]).timeout(const Duration(milliseconds: 200), onTimeout: () => []);
+      } catch (_) {}
+    });
+
+    final localHydrationFuture = Future(() async {
+      _syncPending = await LocalStore.getPendingSync();
+      _pendingDeltas = await LocalStore.loadPendingDeltas();
+      if (_pendingDeltas.isNotEmpty) {
+        _syncPending = true;
+      }
+      await _loadCurrency();
+      await _loadOnboardingStatus();
+    });
+
+    await Future.wait([fontPreloadFuture, localHydrationFuture]);
 
     // Listen to network status changes to automatically trigger pending syncs
     _connectivitySub = Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) async {
@@ -327,9 +343,10 @@ class AppProvider extends ChangeNotifier {
         final result = await Connectivity().checkConnectivity();
         if (result.contains(ConnectivityResult.none)) {
           debugPrint('[AppProvider] Offline — delta sync deferred, marking sync pending.');
+          final changed = !_syncPending;
           _syncPending = true;
           await LocalStore.setPendingSync(true);
-          notifyListeners();
+          if (changed) notifyListeners();
           return;
         }
         try {
@@ -340,15 +357,17 @@ class AppProvider extends ChangeNotifier {
           }
         } catch (e) {
           debugPrint('[AppProvider] Background delta sync failed: $e');
+          final changed = !_syncPending;
           _syncPending = true;
           await LocalStore.setPendingSync(true);
-          notifyListeners();
+          if (changed) notifyListeners();
         }
       } catch (e) {
         if (e.toString().contains('internet connection')) {
+          final changed = !_syncPending;
           _syncPending = true;
           await LocalStore.setPendingSync(true);
-          notifyListeners();
+          if (changed) notifyListeners();
         }
       }
     });
@@ -358,9 +377,10 @@ class AppProvider extends ChangeNotifier {
   Future<void> _flushDeltasToFirestore() async {
     if (user == null) return;
     if (_pendingDeltas.isEmpty) {
+      final changed = _syncPending;
       _syncPending = false;
       await LocalStore.setPendingSync(false);
-      notifyListeners();
+      if (changed) notifyListeners();
       return;
     }
 

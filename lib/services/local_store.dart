@@ -84,6 +84,18 @@ class LocalStore {
   static Future<List<TransactionModel>> loadTransactions() async {
     try {
       final file = await _getTransactionsFile();
+      final tempFile = File('${file.path}.tmp');
+
+      // Crash recovery: If primary file is missing or empty, but temp file exists, recover it
+      if ((!await file.exists() || (await file.length()) == 0) &&
+          await tempFile.exists() &&
+          (await tempFile.length()) > 0) {
+        debugPrint('[LocalStore] Recovering transactions from temp file after unexpected termination...');
+        if (await file.exists()) {
+          await file.delete();
+        }
+        await tempFile.rename(file.path);
+      }
       
       // 1. If modern file store exists, read from it
       if (await file.exists()) {

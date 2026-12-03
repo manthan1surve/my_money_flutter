@@ -4,9 +4,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
+import '../../services/bank_alert_service.dart';
 import '../base/base_screen.dart';
 import '../base/base_card.dart';
 import '../base/base_dialog.dart';
+import '../base/micro_animations.dart';
 import '../components/dropdown_selector.dart';
 import '../components/loading_spinner.dart';
 import '../components/validation_dialog.dart';
@@ -30,7 +32,7 @@ class ProfileScreen extends BaseScreen {
   BaseScreenState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends BaseScreenState<ProfileScreen> {
+class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBindingObserver {
   @override
   String? get screenTitle => "Profile";
 
@@ -38,6 +40,55 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> {
   bool get showBackButton => true;
 
   bool _isSyncingOnline = false;
+  bool _alertsEnabled = true;
+  bool _notifPermGranted = false;
+  bool _listenerEnabled = false;
+  bool _smsPermGranted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refreshAlertPermissions();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshAlertPermissions();
+    }
+  }
+
+  Future<void> _refreshAlertPermissions() async {
+    final svc = BankAlertService.instance;
+    final results = await Future.wait([
+      svc.isBankAlertsEnabled(),
+      svc.hasNotificationPermission(),
+      svc.isNotificationListenerEnabled(),
+      svc.hasSmsPermission(),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      _alertsEnabled = results[0];
+      _notifPermGranted = results[1];
+      _listenerEnabled = results[2];
+      _smsPermGranted = results[3];
+    });
+  }
+
+  Future<void> _toggleBankAlerts(bool value) async {
+    setState(() => _alertsEnabled = value);
+    await BankAlertService.instance.setBankAlertsEnabled(value);
+    if (value) {
+      await _refreshAlertPermissions();
+    }
+  }
 
   Future<void> _handleManualSync(AppProvider provider) async {
     if (_isSyncingOnline) return;
@@ -81,7 +132,8 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> {
       child: Column(
         children: [
           const SizedBox(height: 20),
-          GestureDetector(
+          TactileScale(
+            pressedScale: 0.94,
             onTap: () => context.read<AppProvider>().pickProfilePhoto(),
             child: Stack(
               alignment: Alignment.bottomRight,
@@ -158,14 +210,18 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> {
                 style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
               ),
               const SizedBox(width: 8),
-              GestureDetector(
+              TactileScale(
+                pressedScale: 0.88,
                 onTap: () => _showEditNameDialog(
                     context, context.read<AppProvider>(), user?.name ?? user?.email.split('@').first ?? 'User'),
-                child: Image.asset(
-                  'assets/edit.png',
-                  color: Colors.white70,
-                  width: 16,
-                  height: 16,
+                child: Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: Image.asset(
+                    'assets/edit.png',
+                    color: Colors.white70,
+                    width: 16,
+                    height: 16,
+                  ),
                 ),
               ),
             ],
@@ -482,6 +538,94 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> {
             ),
           ),
 
+          GlassCardWidget(
+            padding: const EdgeInsets.all(20),
+            margin: const EdgeInsets.only(bottom: 30),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'BANK MESSAGE ALERTS',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    SizedBox(
+                      height: 28,
+                      child: Switch.adaptive(
+                        value: _alertsEnabled,
+                        onChanged: _toggleBankAlerts,
+                        activeThumbColor: const Color(0xFF00E676),
+                        activeTrackColor: const Color(0xFF00E676).withValues(alpha: 0.35),
+                        inactiveThumbColor: Colors.white54,
+                        inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _alertsEnabled
+                      ? 'Auto-detect debit, sent & received SMS/RCS alerts and show a quick-add notification.'
+                      : 'Paused — turn on to resume quick-add notifications for bank messages.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.55),
+                    fontSize: 12,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: _alertsEnabled ? 1.0 : 0.38,
+                  child: IgnorePointer(
+                    ignoring: !_alertsEnabled,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildAlertStatusRow(
+                          icon: Icons.notifications_active_outlined,
+                          title: 'Post Notifications',
+                          subtitle: _notifPermGranted ? 'Allowed' : 'Required to show quick-add alerts',
+                          enabled: _notifPermGranted,
+                          onTap: () async {
+                            await BankAlertService.instance.requestNotificationPermission();
+                            await _refreshAlertPermissions();
+                          },
+                        ),
+                        _buildAlertStatusRow(
+                          icon: Icons.mark_chat_unread_outlined,
+                          title: 'SMS & RCS Message Access',
+                          subtitle: _listenerEnabled ? 'Enabled (listening for bank alerts)' : 'Tap to enable in Notification Access',
+                          enabled: _listenerEnabled,
+                          onTap: () async {
+                            await BankAlertService.instance.openNotificationListenerSettings();
+                          },
+                        ),
+                        _buildAlertStatusRow(
+                          icon: Icons.sms_outlined,
+                          title: 'Direct SMS Fallback',
+                          subtitle: _smsPermGranted ? 'Allowed' : 'Optional (works even if chat is muted)',
+                          enabled: _smsPermGranted,
+                          onTap: () async {
+                            await BankAlertService.instance.requestSmsPermission();
+                            await _refreshAlertPermissions();
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
           GestureDetector(
             onTap: () async {
               await context.read<AppProvider>().logout();
@@ -517,6 +661,58 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> {
             style: TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 12),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAlertStatusRow({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
+    final badgeColor = enabled ? const Color(0xFF00E676) : const Color(0xFFFF9800);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.05))),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: badgeColor.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
+              ),
+              child: Text(
+                enabled ? 'On' : 'Enable',
+                style: TextStyle(color: badgeColor, fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

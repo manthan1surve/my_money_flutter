@@ -2,6 +2,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../models/models.dart';
+import '../../services/bank_alert_service.dart';
+import '../base/micro_animations.dart';
 import 'add_transaction_form.dart';
 
 class FloatingActionButtonMorph extends StatefulWidget {
@@ -10,6 +12,9 @@ class FloatingActionButtonMorph extends StatefulWidget {
   /// Set a non-null value to open the FAB in edit mode for that transaction.
   /// The FAB listens to this and morphs open automatically.
   static final editNotifier = ValueNotifier<TransactionModel?>(null);
+
+  /// Set a non-null value to open the FAB pre-filled from a bank notification.
+  static final prefillNotifier = ValueNotifier<TransactionPrefill?>(null);
 
   /// Controls whether the FAB should be visible on screen
   static final showNotifier = ValueNotifier<bool>(true);
@@ -22,6 +27,7 @@ class _FloatingActionButtonMorphState extends State<FloatingActionButtonMorph>
     with SingleTickerProviderStateMixin {
   bool _isExpanded = false;
   TransactionModel? _existingTransaction;
+  TransactionPrefill? _prefillTransaction;
   int _sessionKey = 0;
 
   late final AnimationController _morphController;
@@ -69,18 +75,21 @@ class _FloatingActionButtonMorphState extends State<FloatingActionButtonMorph>
           setState(() {
             _isExpanded = false;
             _existingTransaction = null;
+            _prefillTransaction = null;
           });
         }
       }
     });
 
     FloatingActionButtonMorph.editNotifier.addListener(_onEditRequest);
+    FloatingActionButtonMorph.prefillNotifier.addListener(_onPrefillRequest);
   }
 
   @override
   void dispose() {
     _morphController.dispose();
     FloatingActionButtonMorph.editNotifier.removeListener(_onEditRequest);
+    FloatingActionButtonMorph.prefillNotifier.removeListener(_onPrefillRequest);
     super.dispose();
   }
 
@@ -89,6 +98,20 @@ class _FloatingActionButtonMorphState extends State<FloatingActionButtonMorph>
     if (tx != null) {
       setState(() {
         _existingTransaction = tx;
+        _prefillTransaction = null;
+        _sessionKey = DateTime.now().millisecondsSinceEpoch;
+      });
+      _expand();
+    }
+  }
+
+  void _onPrefillRequest() {
+    final prefill = FloatingActionButtonMorph.prefillNotifier.value;
+    if (prefill != null) {
+      FloatingActionButtonMorph.editNotifier.value = null;
+      setState(() {
+        _existingTransaction = null;
+        _prefillTransaction = prefill;
         _sessionKey = DateTime.now().millisecondsSinceEpoch;
       });
       _expand();
@@ -106,6 +129,7 @@ class _FloatingActionButtonMorphState extends State<FloatingActionButtonMorph>
     SystemChannels.textInput.invokeMethod('TextInput.hide');
     FocusManager.instance.primaryFocus?.unfocus();
     FloatingActionButtonMorph.editNotifier.value = null;
+    FloatingActionButtonMorph.prefillNotifier.value = null;
     _morphController.reverse();
   }
 
@@ -116,6 +140,7 @@ class _FloatingActionButtonMorphState extends State<FloatingActionButtonMorph>
     } else {
       setState(() {
         _existingTransaction = null;
+        _prefillTransaction = null;
         _sessionKey = DateTime.now().millisecondsSinceEpoch;
       });
       _expand();
@@ -137,21 +162,29 @@ class _FloatingActionButtonMorphState extends State<FloatingActionButtonMorph>
     return ValueListenableBuilder<bool>(
       valueListenable: FloatingActionButtonMorph.showNotifier,
       builder: (context, showFab, _) {
+        final isVisible = showFab || _isExpanded;
         return Positioned(
           right: btnRight,
           bottom: btnBottom,
-          child: AnimatedSlide(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutCubic,
-            offset: (showFab || _isExpanded) ? Offset.zero : const Offset(0, 2.5),
-            child: RepaintBoundary(
+          child: IgnorePointer(
+            ignoring: !isVisible,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              opacity: isVisible ? 1.0 : 0.0,
+              child: AnimatedSlide(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                offset: isVisible ? Offset.zero : const Offset(0, 4.5),
+                child: RepaintBoundary(
               child: AnimatedBuilder(
                 animation: _morphController,
                 // Pre-built form widget cached in AnimatedBuilder child to avoid rebuilds
                 child: RepaintBoundary(
-                  key: ValueKey('${_existingTransaction?.id ?? 'new'}_$_sessionKey'),
+                  key: ValueKey('${_existingTransaction?.id ?? (_prefillTransaction != null ? 'prefill' : 'new')}_$_sessionKey'),
                   child: AddTransactionForm(
                     existingTransaction: _existingTransaction,
+                    prefill: _prefillTransaction,
                     onComplete: _handleComplete,
                   ),
                 ),
@@ -234,9 +267,10 @@ class _FloatingActionButtonMorphState extends State<FloatingActionButtonMorph>
                                     top: lerpDouble(0, 16, shapeProgress)!,
                                     right: lerpDouble(0, 16, shapeProgress)!,
                                   ),
-                                  child: GestureDetector(
+                                  child: TactileScale(
+                                    pressedScale: 0.88,
                                     onTap: _toggle,
-                                    behavior: HitTestBehavior.opaque,
+                                    enableHaptics: false,
                                     child: SizedBox(
                                       width: 32,
                                       height: 32,
@@ -260,6 +294,8 @@ class _FloatingActionButtonMorphState extends State<FloatingActionButtonMorph>
                     ),
                   );
                 },
+              ),
+            ),
               ),
             ),
           ),

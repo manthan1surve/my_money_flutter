@@ -6,6 +6,7 @@ import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../core/currency_format.dart';
 import '../base/base_dialog.dart';
+import '../base/micro_animations.dart';
 import 'floating_action_button.dart';
 import 'validation_dialog.dart';
 
@@ -57,9 +58,13 @@ class TransactionDetailsDialog extends BaseModalDialog {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        IconButton(
-          icon: const Icon(Icons.close, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
+        TactileScale(
+          pressedScale: 0.88,
+          onTap: () => Navigator.pop(context),
+          child: const Padding(
+            padding: EdgeInsets.all(8.0),
+            child: Icon(Icons.close, color: Colors.white, size: 22),
+          ),
         ),
         Text(
           transaction.type.toUpperCase(),
@@ -71,23 +76,32 @@ class TransactionDetailsDialog extends BaseModalDialog {
         ),
         Row(
           children: [
-            IconButton(
-              icon: Image.asset(
-                'assets/delete.png',
-                color: Colors.white,
-                width: 20,
-                height: 20,
+            TactileScale(
+              pressedScale: 0.88,
+              onTap: () => _confirmDelete(context),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Image.asset(
+                  'assets/delete.png',
+                  color: Colors.white,
+                  width: 20,
+                  height: 20,
+                ),
               ),
-              onPressed: () => _confirmDelete(context),
             ),
-            IconButton(
-              icon: Image.asset(
-                'assets/edit.png',
-                color: Colors.white,
-                width: 20,
-                height: 20,
+            const SizedBox(width: 4),
+            TactileScale(
+              pressedScale: 0.88,
+              onTap: () => _showEditForm(context),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Image.asset(
+                  'assets/edit.png',
+                  color: Colors.white,
+                  width: 20,
+                  height: 20,
+                ),
               ),
-              onPressed: () => _showEditForm(context),
             ),
           ],
         ),
@@ -225,26 +239,32 @@ class _DeleteConfirmationModal extends BaseModalDialog {
   @override
   List<Widget>? buildDialogActions(BuildContext context) {
     return [
-      OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      TactileScale(
+        pressedScale: 0.92,
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          ),
+          onPressed: () => Navigator.pop(context),
+          child: const Text("NO", style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
         ),
-        onPressed: () => Navigator.pop(context),
-        child: const Text("NO", style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
       ),
       const SizedBox(width: 16),
-      ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFFE0000),
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      TactileScale(
+        pressedScale: 0.92,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFFE0000),
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          ),
+          onPressed: onConfirm,
+          child: const Text("YES", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
         ),
-        onPressed: onConfirm,
-        child: const Text("YES", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
       ),
     ];
   }

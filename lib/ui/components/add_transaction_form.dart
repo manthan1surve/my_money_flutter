@@ -6,14 +6,22 @@ import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../providers/app_provider.dart';
 import '../../models/models.dart';
+import '../../services/bank_alert_service.dart';
 import 'dropdown_selector.dart';
 import 'validation_dialog.dart';
+import '../base/micro_animations.dart';
 
 class AddTransactionForm extends StatefulWidget {
   final VoidCallback? onComplete;
   final TransactionModel? existingTransaction;
+  final TransactionPrefill? prefill;
 
-  const AddTransactionForm({super.key, this.onComplete, this.existingTransaction});
+  const AddTransactionForm({
+    super.key,
+    this.onComplete,
+    this.existingTransaction,
+    this.prefill,
+  });
 
   @override
   State<AddTransactionForm> createState() => _AddTransactionFormState();
@@ -34,26 +42,53 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   CategoryModel? _selectedCategory;
   DateTime _selectedDate = DateTime.now();
 
+  static String _formatAmountText(double amount) {
+    final cleanText = amount.toString().replaceAll(RegExp(r'\.0$'), '');
+    final parts = cleanText.split('.');
+    String intPart = parts[0];
+    final decPart = parts.length > 1 ? '.${parts[1]}' : '';
+    final number = int.tryParse(intPart);
+    if (number != null) {
+      intPart = NumberFormat.decimalPattern('en_IN').format(number);
+    }
+    return intPart + decPart;
+  }
+
+  static Account _matchAccount(List<Account> accounts, String hint) {
+    if (hint.isNotEmpty) {
+      final digits = hint.replaceAll(RegExp(r'[^0-9]'), '');
+      final lowerHint = hint.toLowerCase();
+      for (final acc in accounts) {
+        final lowerName = acc.name.toLowerCase();
+        if (lowerName.contains(lowerHint) ||
+            (digits.length >= 3 && lowerName.contains(digits))) {
+          return acc;
+        }
+      }
+    }
+    return accounts.first;
+  }
+
   @override
   void initState() {
     super.initState();
     if (widget.existingTransaction != null) {
       final tx = widget.existingTransaction!;
-      String cleanText = tx.amount.toString().replaceAll(RegExp(r'\.0$'), '');
-      List<String> parts = cleanText.split('.');
-      String intPart = parts[0];
-      String decPart = parts.length > 1 ? '.${parts[1]}' : '';
-      final number = int.tryParse(intPart);
-      if (number != null) {
-        intPart = NumberFormat.decimalPattern('en_IN').format(number);
-      }
-      _amountController.text = intPart + decPart;
-      
+      _amountController.text = _formatAmountText(tx.amount);
+      _hasAmountNotifier.value = _amountController.text.isNotEmpty;
       _noteController.text = tx.note;
       _type = tx.type;
       _selectedDate = DateTime.fromMillisecondsSinceEpoch(tx.date);
+    } else if (widget.prefill != null) {
+      final p = widget.prefill!;
+      _amountController.text = _formatAmountText(p.amount);
+      _hasAmountNotifier.value = _amountController.text.isNotEmpty;
+      _noteController.text = p.note;
+      _type = p.type;
+      _selectedDate = p.date;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final provider = Provider.of<AppProvider>(context, listen: false);
       if (widget.existingTransaction != null) {
         final tx = widget.existingTransaction!;
@@ -66,10 +101,16 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           } catch (_) {}
         });
       } else if (provider.accounts.isNotEmpty) {
+        final matched = widget.prefill != null
+            ? _matchAccount(provider.accounts, widget.prefill!.accountHint)
+            : provider.accounts.first;
         setState(() {
-          _selectedAccount = provider.accounts.first;
+          _selectedAccount = matched;
           if (provider.accounts.length > 1) {
-            _selectedToAccount = provider.accounts[1];
+            _selectedToAccount = provider.accounts.firstWhere(
+              (a) => a.id != matched.id,
+              orElse: () => provider.accounts[1],
+            );
           }
         });
       }
@@ -363,8 +404,8 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                         Row(
                           children: [
                             Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
+                              child: TactileScale(
+                                pressedScale: 0.94,
                                 onTap: () => _setType('expense'),
                                 child: Center(
                                   child: AnimatedDefaultTextStyle(
@@ -385,8 +426,8 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                               ),
                             ),
                             Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
+                              child: TactileScale(
+                                pressedScale: 0.94,
                                 onTap: () => _setType('income'),
                                 child: Center(
                                   child: AnimatedDefaultTextStyle(
@@ -407,8 +448,8 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                               ),
                             ),
                             Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
+                              child: TactileScale(
+                                pressedScale: 0.94,
                                 onTap: () => _setType('transfer'),
                                 child: Center(
                                   child: AnimatedDefaultTextStyle(
@@ -525,7 +566,8 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                         children: [
                           // Date chip — tapping only picks the date
                           Expanded(
-                            child: GestureDetector(
+                            child: TactileScale(
+                              pressedScale: 0.95,
                               onTap: _pickDateOnly,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
@@ -561,7 +603,8 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                           ),
                           const SizedBox(width: 8),
                           // Time chip — tapping only picks the time
-                          GestureDetector(
+                          TactileScale(
+                            pressedScale: 0.95,
                             onTap: _pickTimeOnly,
                             child: Container(
                               padding: const EdgeInsets.symmetric(

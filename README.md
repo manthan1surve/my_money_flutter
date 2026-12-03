@@ -5,9 +5,13 @@
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
 [![Architecture](https://img.shields.io/badge/Architecture-Offline--First%20%7C%20Isolate--Driven-success)](https://flutter.dev)
 [![Tests](https://img.shields.io/badge/Tests-62%2F62%20Passing-brightgreen)](file:///test/)
+[![Download APK](https://img.shields.io/badge/Download-Android%20APK%20(v1.0.0)-00F5A0?logo=android&logoColor=black)](website/downloads/ducat-v1.0.0.apk)
+[![Website](https://img.shields.io/badge/Landing%20Page-Live%20HTML-00D9F5?logo=html5&logoColor=black)](website/index.html)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Ducat** (My Money) is a state-of-the-art, offline-first personal wealth tracker built with **Flutter** and **Cloud Firestore**. Designed for absolute speed, privacy, and visual elegance, Ducat pairs a dark glassmorphic interface with an **on-device Natural Language Financial AI Assistant**, hardware-accelerated custom Canvas visualizations, dual-tier atomic storage, two-way CSV portability, and multi-currency support.
+
+> 🌐 **Landing Page & Direct APK Download**: Visit the landing page at [`website/index.html`](website/index.html) or run `python website/serve.py` to preview the interactive download portal locally!
 
 ---
 

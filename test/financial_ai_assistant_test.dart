@@ -584,5 +584,211 @@ void main() {
       expect(res.heroColor, const Color(0xFF00FE06));
       expect(res.insights.any((i) => i.contains('Travel') && i.contains('4,800') && i.contains('80.0%')), isTrue);
     });
+
+    test('34. All months rewards with income Rewards category', () {
+      final rewardCategories = [
+        ...categories,
+        CategoryModel(id: 'c_rew', name: 'Rewards', icon: '🎁', type: 'income'),
+      ];
+      final rewardTransactions = [
+        ...transactions,
+        TransactionModel(
+          id: 't_rew_1',
+          amount: 250.0,
+          type: 'income',
+          categoryId: 'c_rew',
+          accountId: 'a1',
+          note: 'UPI cashback',
+          date: DateTime(2026, 7, 10).millisecondsSinceEpoch,
+        ),
+        TransactionModel(
+          id: 't_rew_2',
+          amount: 500.0,
+          type: 'income',
+          categoryId: 'c_rew',
+          accountId: 'a1',
+          note: 'Credit card reward',
+          date: DateTime(2026, 8, 12).millisecondsSinceEpoch,
+        ),
+        TransactionModel(
+          id: 't_rew_3',
+          amount: 150.0,
+          type: 'income',
+          categoryId: 'c_rew',
+          accountId: 'a1',
+          note: 'Referral bonus',
+          date: DateTime(2026, 9, 5).millisecondsSinceEpoch,
+        ),
+      ];
+
+      final res = FinancialAiAssistant.processQuery(
+        query: 'all months rewards',
+        transactions: rewardTransactions,
+        categories: rewardCategories,
+        currency: currency,
+        referenceDate: fixedNow,
+      );
+
+      expect(res.isMonthlyHistorical, isTrue);
+      expect(res.heroColor, const Color(0xFF00FE06));
+      expect(res.heroValue, contains('900'));
+      expect(res.monthlySeries.length, 3);
+      expect(res.monthlySeries[0].monthLabel, 'Jul 2026');
+      expect(res.monthlySeries[0].amount, 250.0);
+      expect(res.monthlySeries[1].monthLabel, 'Aug 2026');
+      expect(res.monthlySeries[1].amount, 500.0);
+      expect(res.monthlySeries[2].monthLabel, 'Sep 2026');
+      expect(res.monthlySeries[2].amount, 150.0);
+      expect(res.insights.any((i) => i.contains('Lowest spending')), isFalse);
+    });
+
+    test('35. Singular/plural category matching: Reward, Grants, Food', () {
+      final customCategories = [
+        ...categories,
+        CategoryModel(id: 'c_rew_s', name: 'Reward', icon: '🎁', type: 'income'),
+        CategoryModel(id: 'c_grant', name: 'Grant', icon: '🎓', type: 'income'),
+      ];
+      final customTransactions = [
+        ...transactions,
+        TransactionModel(
+          id: 't_rew_s1',
+          amount: 300.0,
+          type: 'income',
+          categoryId: 'c_rew_s',
+          accountId: 'a1',
+          note: 'App reward',
+          date: DateTime(2026, 9, 10).millisecondsSinceEpoch,
+        ),
+        TransactionModel(
+          id: 't_grant_1',
+          amount: 4000.0,
+          type: 'income',
+          categoryId: 'c_grant',
+          accountId: 'a1',
+          note: 'Research grant',
+          date: DateTime(2026, 9, 12).millisecondsSinceEpoch,
+        ),
+      ];
+
+      final rewardsRes = FinancialAiAssistant.processQuery(
+        query: 'how much rewards i received each month',
+        transactions: customTransactions,
+        categories: customCategories,
+        currency: currency,
+        referenceDate: fixedNow,
+      );
+      expect(rewardsRes.isMonthlyHistorical, isTrue);
+      expect(rewardsRes.monthlySeries.length, 1);
+      expect(rewardsRes.monthlySeries.first.amount, 300.0);
+
+      final grantsRes = FinancialAiAssistant.processQuery(
+        query: 'grants this month',
+        transactions: customTransactions,
+        categories: customCategories,
+        currency: currency,
+        referenceDate: fixedNow,
+      );
+      expect(grantsRes.heroColor, const Color(0xFF00FE06));
+      expect(grantsRes.heroValue, contains('4,000'));
+    });
+
+    test('36. Same-name Gifts categories: gifts received vs gifts given', () {
+      final giftCategories = [
+        ...categories,
+        CategoryModel(id: 'c_gift_in', name: 'Gifts', icon: '🎁', type: 'income'),
+        CategoryModel(id: 'c_gift_out', name: 'Gifts', icon: '🎀', type: 'expense'),
+      ];
+      final giftTransactions = [
+        ...transactions,
+        TransactionModel(
+          id: 't_gift_in_1',
+          amount: 2000.0,
+          type: 'income',
+          categoryId: 'c_gift_in',
+          accountId: 'a1',
+          note: 'Birthday gift from family',
+          date: DateTime(2026, 8, 20).millisecondsSinceEpoch,
+        ),
+        TransactionModel(
+          id: 't_gift_in_2',
+          amount: 1500.0,
+          type: 'income',
+          categoryId: 'c_gift_in',
+          accountId: 'a1',
+          note: 'Festival gift',
+          date: DateTime(2026, 9, 10).millisecondsSinceEpoch,
+        ),
+        TransactionModel(
+          id: 't_gift_out_1',
+          amount: 800.0,
+          type: 'expense',
+          categoryId: 'c_gift_out',
+          accountId: 'a1',
+          note: 'Gift for friend',
+          date: DateTime(2026, 9, 11).millisecondsSinceEpoch,
+        ),
+      ];
+
+      final receivedMonthly = FinancialAiAssistant.processQuery(
+        query: 'all months gifts received',
+        transactions: giftTransactions,
+        categories: giftCategories,
+        currency: currency,
+        referenceDate: fixedNow,
+      );
+      expect(receivedMonthly.isMonthlyHistorical, isTrue);
+      expect(receivedMonthly.heroColor, const Color(0xFF00FE06));
+      expect(receivedMonthly.heroValue, contains('3,500'));
+      expect(receivedMonthly.monthlySeries.length, 2);
+
+      final givenThisMonth = FinancialAiAssistant.processQuery(
+        query: 'gifts given this month',
+        transactions: giftTransactions,
+        categories: giftCategories,
+        currency: currency,
+        referenceDate: fixedNow,
+      );
+      expect(givenThisMonth.heroColor, const Color(0xFFFE0000));
+      expect(givenThisMonth.heroValue, contains('800'));
+      expect(givenThisMonth.matchedTransactions.length, 1);
+      expect(givenThisMonth.matchedTransactions.first.id, 't_gift_out_1');
+    });
+
+    test('37. Note fallback for all months rewards when no Rewards category exists', () {
+      final noteTransactions = [
+        ...transactions,
+        TransactionModel(
+          id: 't_note_rew_1',
+          amount: 120.0,
+          type: 'income',
+          categoryId: 'c5',
+          accountId: 'a1',
+          note: 'GPay cashback reward',
+          date: DateTime(2026, 8, 5).millisecondsSinceEpoch,
+        ),
+        TransactionModel(
+          id: 't_note_rew_2',
+          amount: 80.0,
+          type: 'income',
+          categoryId: 'c5',
+          accountId: 'a1',
+          note: 'Credit card reward points',
+          date: DateTime(2026, 9, 6).millisecondsSinceEpoch,
+        ),
+      ];
+
+      final res = FinancialAiAssistant.processQuery(
+        query: 'all month rewards',
+        transactions: noteTransactions,
+        categories: categories,
+        currency: currency,
+        referenceDate: fixedNow,
+      );
+
+      expect(res.isMonthlyHistorical, isTrue);
+      expect(res.heroColor, const Color(0xFF00FE06));
+      expect(res.heroValue, contains('200'));
+      expect(res.monthlySeries.length, 2);
+    });
   });
 }

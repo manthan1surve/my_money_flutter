@@ -11,10 +11,12 @@ import '../../providers/app_provider.dart';
 import '../../models/models.dart';
 import '../base/base_screen.dart';
 import '../base/base_card.dart';
+import '../base/micro_animations.dart';
 import '../components/loading_spinner.dart';
 import '../components/charts.dart';
 import '../components/ask_your_money_section.dart';
 import '../../core/currency_format.dart';
+import '../../services/spending_coach_service.dart';
 
 const List<Color> colors = [
   Color(0xFFFE0000),
@@ -113,8 +115,22 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
   double _maxTrendAmount = 0;
   List<Map<String, dynamic>> _groupedBarData = [];
   double _maxBarAmount = 0;
+  List<SpendingCoachTip> _spendingTips = [];
 
   int _computeSeq = 0;
+  List<Account>? _cachedAccounts;
+  int _cachedAccountsLength = -1;
+  double _cachedNetWorth = 0.0;
+
+  double _getTotalNetWorth(List<Account> accounts) {
+    if (!identical(_cachedAccounts, accounts) ||
+        _cachedAccountsLength != accounts.length) {
+      _cachedAccounts = accounts;
+      _cachedAccountsLength = accounts.length;
+      _cachedNetWorth = accounts.fold<double>(0.0, (sum, a) => sum + a.balance);
+    }
+    return _cachedNetWorth;
+  }
 
   void _updateAveragesOnly(List<TransactionModel> transactions, DateTime currentDate) {
     _cachedAvgPeriod = _avgPeriod;
@@ -153,7 +169,8 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
   void _triggerCompute(
     List<TransactionModel> transactions,
     DateTime currentDate,
-    List<CategoryModel> categories, {
+    List<CategoryModel> categories,
+    CurrencyModel currency, {
     bool delay = false,
   }) {
     if (!widget.isActive) return;
@@ -182,7 +199,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
         if (!mounted || !widget.isActive || _computeSeq != seq) return;
         
         final result = await compute(_computeAnalyticsIsolate, _AnalyticsComputeInput(
-          transactions, currentDate, categories, _analysisType, _trendPeriod, _avgPeriod,
+          transactions, currentDate, categories, currency, _analysisType, _trendPeriod, _avgPeriod,
         ));
 
         if (!mounted || !widget.isActive || _computeSeq != seq) return;
@@ -202,6 +219,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
           _maxBarAmount = result.maxBarAmount;
           _avgIncome = result.avgIncome;
           _avgExpense = result.avgExpense;
+          _spendingTips = result.spendingTips;
 
           if (_trendGraph.isNotEmpty) {
             _activeTrendNotifier.value = _trendGraph[_trendDefaultIndex ?? (_trendGraph.length - 1)];
@@ -221,11 +239,17 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
   }
 
   void _showCategoryTransactions(String categoryId, String categoryName, Color categoryColor) {
+    final targetTrans = _monthlyTransactions.where((t) => t.categoryId == categoryId && t.type == _analysisType).toList();
+    final monthStr = DateFormat('MMMM yyyy').format(_cachedDate ?? DateTime.now());
+    _showTransactionsListDialog(targetTrans, '$monthStr : ${targetTrans.length} records');
+  }
+
+  void _showTransactionsListDialog(List<TransactionModel> sourceTrans, String headerTitle) {
     final provider = context.read<AppProvider>();
     final currency = provider.currency;
     final accountMap = {for (var a in provider.accounts) a.id: a};
-    final targetTrans = _monthlyTransactions.where((t) => t.categoryId == categoryId && t.type == _analysisType).toList();
-    targetTrans.sort((a, b) => b.date.compareTo(a.date));
+    final targetTrans = List<TransactionModel>.from(sourceTrans)
+      ..sort((a, b) => b.date.compareTo(a.date));
 
     final Map<String, List<TransactionModel>> grouped = {};
     for (var t in targetTrans) {
@@ -241,7 +265,6 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
       context: context,
       builder: (context) {
         bool isNewToOld = true;
-        final monthStr = DateFormat('MMMM yyyy').format(_cachedDate ?? DateTime.now());
         
         return StatefulBuilder(
           builder: (context, setState) {
@@ -286,7 +309,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  "$monthStr : ${targetTrans.length} records",
+                                  headerTitle,
                                   style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
                                 ),
                               ),
@@ -433,10 +456,11 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
     if (widget.isActive) {
       final shouldDelay = _justBecameActive;
       _justBecameActive = false;
-      _triggerCompute(transactions, currentDate, categories, delay: shouldDelay);
+      _triggerCompute(transactions, currentDate, categories, currency, delay: shouldDelay);
     }
 
     final monthlyBalance = _mIncome - _mExpense;
+    final totalNetWorth = _getTotalNetWorth(accounts);
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
@@ -477,6 +501,16 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
+              _buildNetWorthPill(
+                totalNetWorth: totalNetWorth,
+                accountCount: accounts.length,
+                currencySymbol: currency.symbol,
+              ),
+              if (_spendingTips.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _buildSpendingCoachCard(),
+              ],
+              const SizedBox(height: 12),
 
               AskYourMoneySection(
                 transactions: transactions,
@@ -496,11 +530,25 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                           "${currency.symbol}${monthlyBalance.abs().formatIndianCurrency()}", 
                           monthlyBalance < 0 ? const Color(0xFFFE0000) : Colors.white,
                           isBreathing: monthlyBalance < 0,
+                          numericValue: monthlyBalance.abs(),
+                          currencySymbol: currency.symbol,
                         ),
                         const SizedBox(height: 6),
-                        _buildSmallSummaryCard("Total Income", "${currency.symbol}${_mIncome.formatIndianCurrency()}", const Color(0xFF00FE06)),
+                        _buildSmallSummaryCard(
+                          "Total Income", 
+                          "${currency.symbol}${_mIncome.formatIndianCurrency()}", 
+                          const Color(0xFF00FE06),
+                          numericValue: _mIncome,
+                          currencySymbol: currency.symbol,
+                        ),
                         const SizedBox(height: 6),
-                        _buildSmallSummaryCard("Total Expenses", "${currency.symbol}${_mExpense.formatIndianCurrency()}", const Color(0xFFFE0000)),
+                        _buildSmallSummaryCard(
+                          "Total Expenses", 
+                          "${currency.symbol}${_mExpense.formatIndianCurrency()}", 
+                          const Color(0xFFFE0000),
+                          numericValue: _mExpense,
+                          currencySymbol: currency.symbol,
+                        ),
                       ],
                     ),
                   ),
@@ -545,8 +593,9 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                                   color: const Color(0xFFFE0000),
                                                   fontSize: 17,
                                                 )
-                                              : Text(
-                                                  "${currency.symbol}${avgBalance.formatIndianCurrency()}",
+                                              : AnimatedNumberCounter(
+                                                  value: avgBalance,
+                                                  formatValue: (val) => "${currency.symbol}${val.formatIndianCurrency()}",
                                                   style: GoogleFonts.inter(
                                                     color: Colors.white,
                                                     fontSize: 17,
@@ -567,8 +616,9 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                         FittedBox(
                                           fit: BoxFit.scaleDown,
                                           alignment: Alignment.center,
-                                          child: Text(
-                                            "${currency.symbol}${_avgIncome.formatIndianCurrency()}",
+                                          child: AnimatedNumberCounter(
+                                            value: _avgIncome,
+                                            formatValue: (val) => "${currency.symbol}${val.formatIndianCurrency()}",
                                             style: GoogleFonts.inter(
                                               color: const Color(0xFF00FE06),
                                               fontSize: 17,
@@ -589,8 +639,9 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                         FittedBox(
                                           fit: BoxFit.scaleDown,
                                           alignment: Alignment.center,
-                                          child: Text(
-                                            "${currency.symbol}${_avgExpense.formatIndianCurrency()}",
+                                          child: AnimatedNumberCounter(
+                                            value: _avgExpense,
+                                            formatValue: (val) => "${currency.symbol}${val.formatIndianCurrency()}",
                                             style: GoogleFonts.inter(
                                               color: const Color(0xFFFE0000),
                                               fontSize: 17,
@@ -640,9 +691,9 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: List.generate(4, (i) {
                                         final isSelected = _avgPeriod == values[i];
-                                        return GestureDetector(
+                                        return TactileScale(
+                                          pressedScale: 0.88,
                                           onTap: () => setState(() => _avgPeriod = values[i]),
-                                          behavior: HitTestBehavior.opaque,
                                           child: Container(
                                             width: 36,
                                             height: 36,
@@ -1111,7 +1162,228 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
     );
   }
 
-  Widget _buildSmallSummaryCard(String label, String value, Color valueColor, {bool isBreathing = false}) {
+  Widget _buildSpendingCoachCard() {
+    return _SolidCard(
+      margin: EdgeInsets.zero,
+      borderRadius: 28,
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'Money Coach',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(100),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                ),
+                child: Text(
+                  '${_spendingTips.length} insight${_spendingTips.length == 1 ? '' : 's'}',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ..._spendingTips.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final tip = entry.value;
+            return Padding(
+              padding: EdgeInsets.only(bottom: idx == _spendingTips.length - 1 ? 0 : 12),
+              child: TactileScale(
+                pressedScale: 0.98,
+                onTap: tip.matchingTransactions.isEmpty
+                    ? null
+                    : () => _showTransactionsListDialog(
+                          tip.matchingTransactions,
+                          '${tip.categoryIcon} ${tip.topNoteLabel ?? tip.categoryName} (${tip.matchingTransactions.length})',
+                        ),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: tip.accentColor.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: tip.accentColor.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: tip.accentColor.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Text(
+                              tip.badge,
+                              style: TextStyle(
+                                color: tip.accentColor,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              tip.title,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (tip.matchingTransactions.isNotEmpty)
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: Colors.white.withValues(alpha: 0.45),
+                              size: 18,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        tip.message,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.78),
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNetWorthPill({
+    required double totalNetWorth,
+    required int accountCount,
+    required String currencySymbol,
+  }) {
+    final isNegative = totalNetWorth < 0;
+    final valueColor = isNegative
+        ? const Color(0xFFFE0000)
+        : (totalNetWorth > 0 ? const Color(0xFF00FE06) : Colors.white);
+    final pillTextColor = isNegative
+        ? const Color(0xFFD90000)
+        : (totalNetWorth > 0 ? const Color(0xFF00A804) : Colors.black87);
+    final formattedValue =
+        '${isNegative ? '-' : ''}$currencySymbol${totalNetWorth.abs().formatIndianCurrency()}';
+
+    return _SolidCard(
+      margin: EdgeInsets.zero,
+      borderRadius: 100,
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: valueColor.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+              border: Border.all(color: valueColor.withValues(alpha: 0.28)),
+            ),
+            child: Icon(
+              Icons.account_balance_wallet_outlined,
+              color: valueColor,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Total Net Worth',
+                  style: GoogleFonts.fraunces(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  '$accountCount account${accountCount == 1 ? '' : 's'}',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(100),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: isNegative
+                  ? BreathingText(
+                      text: formattedValue,
+                      color: pillTextColor,
+                      fontSize: 16,
+                    )
+                  : AnimatedNumberCounter(
+                      value: totalNetWorth,
+                      formatValue: (val) =>
+                          '$currencySymbol${val.formatIndianCurrency()}',
+                      style: GoogleFonts.inter(
+                        color: pillTextColor,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSmallSummaryCard(
+    String label, 
+    String value, 
+    Color valueColor, {
+    bool isBreathing = false,
+    double? numericValue,
+    String? currencySymbol,
+  }) {
     return _SolidCard(
       height: 80,
       margin: EdgeInsets.zero,
@@ -1128,7 +1400,13 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
             alignment: Alignment.centerLeft, 
             child: isBreathing 
                 ? BreathingText(text: value, color: valueColor, fontSize: 18)
-                : Text(value, style: GoogleFonts.inter(color: valueColor, fontSize: 18, fontWeight: FontWeight.w600))
+                : (numericValue != null && currencySymbol != null
+                    ? AnimatedNumberCounter(
+                        value: numericValue,
+                        formatValue: (val) => "$currencySymbol${val.formatIndianCurrency()}",
+                        style: GoogleFonts.inter(color: valueColor, fontSize: 18, fontWeight: FontWeight.w600),
+                      )
+                    : Text(value, style: GoogleFonts.inter(color: valueColor, fontSize: 18, fontWeight: FontWeight.w600)))
           ),
         ],
       ),
@@ -1137,9 +1415,9 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
 
   Widget _buildTrendBtn(String period, String title) {
     final isActive = _trendPeriod == period;
-    return GestureDetector(
+    return TactileScale(
+      pressedScale: 0.90,
       onTap: () => _setTrendPeriod(period),
-      behavior: HitTestBehavior.opaque,
       child: Container(
         width: 45,
         height: 36,
@@ -1191,11 +1469,20 @@ class _AnalyticsComputeInput {
   final List<TransactionModel> transactions;
   final DateTime currentDate;
   final List<CategoryModel> categories;
+  final CurrencyModel currency;
   final String analysisType;
   final String trendPeriod;
   final String avgPeriod;
 
-  _AnalyticsComputeInput(this.transactions, this.currentDate, this.categories, this.analysisType, this.trendPeriod, this.avgPeriod);
+  _AnalyticsComputeInput(
+    this.transactions,
+    this.currentDate,
+    this.categories,
+    this.currency,
+    this.analysisType,
+    this.trendPeriod,
+    this.avgPeriod,
+  );
 }
 
 class _AnalyticsComputeResult {
@@ -1210,6 +1497,7 @@ class _AnalyticsComputeResult {
   final double maxBarAmount;
   final double avgIncome;
   final double avgExpense;
+  final List<SpendingCoachTip> spendingTips;
 
   _AnalyticsComputeResult({
     required this.monthlyTransactions,
@@ -1223,6 +1511,7 @@ class _AnalyticsComputeResult {
     required this.maxBarAmount,
     required this.avgIncome,
     required this.avgExpense,
+    required this.spendingTips,
   });
 }
 
@@ -1484,6 +1773,13 @@ _AnalyticsComputeResult _computeAnalyticsIsolate(_AnalyticsComputeInput input) {
   final avgIncome = activeDays > 0 ? pIncome / activeDays : 0.0;
   final avgExpense = activeDays > 0 ? pExpense / activeDays : 0.0;
 
+  final spendingTips = SpendingCoachService.generateTips(
+    transactions: transactions,
+    categories: categories,
+    currency: input.currency,
+    referenceDate: currentDate,
+  );
+
   return _AnalyticsComputeResult(
     monthlyTransactions: monthlyTransactions,
     mExpense: mExpense,
@@ -1496,5 +1792,6 @@ _AnalyticsComputeResult _computeAnalyticsIsolate(_AnalyticsComputeInput input) {
     maxBarAmount: maxBarAmount,
     avgIncome: avgIncome,
     avgExpense: avgExpense,
+    spendingTips: spendingTips,
   );
 }

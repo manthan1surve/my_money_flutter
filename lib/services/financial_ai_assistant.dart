@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../core/currency_format.dart';
+import 'spending_coach_service.dart';
 
 /// Item representing a category in an AI query result breakdown.
 class AiCategoryBreakdownItem {
@@ -114,7 +115,22 @@ const List<Color> _categoryColors = [
 /// Senior Financial AI Assistant engine that performs on-device natural language understanding
 /// and calculates exact results from genuine user transaction records.
 class FinancialAiAssistant {
+  static final DateFormat _monthYearFormat = DateFormat('MMM yyyy');
+  static final DateFormat _monthShortDayFormat = DateFormat('MMM dd');
+  static final DateFormat _monthShortDFormat = DateFormat('MMM d');
+  static final DateFormat _monthFullYearFormat = DateFormat('MMMM yyyy');
+  static final RegExp _tokenRegex = RegExp(r'[a-z0-9]+');
+  static final Map<String, RegExp> _wordBoundaryRegexCache = {};
+
+  static RegExp _wordBoundaryRegex(String word) {
+    return _wordBoundaryRegexCache.putIfAbsent(
+      word,
+      () => RegExp(r'\b' + RegExp.escape(word) + r'\b'),
+    );
+  }
+
   static final List<String> suggestedQuestions = [
+    "Where should I spend less?",
     "Monthly expenses",
     "Which category increased?",
     "Food every month",
@@ -156,6 +172,11 @@ class FinancialAiAssistant {
       return _handleMonthlyHistorical(cleanQuery, transactions, categories, currency, now);
     }
 
+    // 2b. Spending Coach ("where should I spend less?", "where can I cut back?")
+    if (_isSpendingCoachQuery(cleanQuery)) {
+      return _handleSpendingCoach(cleanQuery, transactions, categories, currency, now);
+    }
+
     // 3. Future Prediction / Forecasting Intent ("predict", "forecast", "next month", etc.)
     if (_isPredictionQuery(cleanQuery) || _isCategoryWiseQuery(cleanQuery)) {
       return _handlePrediction(cleanQuery, transactions, categories, currency, now);
@@ -193,7 +214,11 @@ class FinancialAiAssistant {
     }
 
     // 9. Category-Specific Spending ("how much did I spend on food this month")
-    final matchedCat = _findMatchingCategory(cleanQuery, categories);
+    final matchedCat = _findMatchingCategory(
+      cleanQuery,
+      categories,
+      transactions: transactions,
+    );
     if (matchedCat != null) {
       return _handleCategorySpending(cleanQuery, matchedCat, transactions, categories, currency, now);
     }
@@ -210,6 +235,72 @@ class FinancialAiAssistant {
   // ──────────────────────────────────────────────────────────────────────────
   // Intent Classification Helpers
   // ──────────────────────────────────────────────────────────────────────────
+
+  static bool _isSpendingCoachQuery(String q) {
+    return q.contains('spend less') ||
+        q.contains('cut back') ||
+        q.contains('cut down') ||
+        q.contains('overspend') ||
+        q.contains('over spend') ||
+        q.contains('save money') ||
+        q.contains('reduce spending') ||
+        q.contains('spending advice') ||
+        q.contains('spending coach') ||
+        q.contains('earn more') ||
+        q.contains('earned more') ||
+        q.contains('earn less') ||
+        q.contains('earned less') ||
+        q.contains('income advice') ||
+        q.contains('money coach');
+  }
+
+  static AiQueryResult _handleSpendingCoach(
+    String query,
+    List<TransactionModel> transactions,
+    List<CategoryModel> categories,
+    CurrencyModel currency,
+    DateTime now,
+  ) {
+    final tips = SpendingCoachService.generateTips(
+      transactions: transactions,
+      categories: categories,
+      currency: currency,
+      referenceDate: now,
+    );
+
+    if (tips.isEmpty) {
+      return AiQueryResult(
+        query: query,
+        title: 'Spending Coach',
+        heroValue: 'No expenses yet',
+        heroColor: Colors.white70,
+        periodLabel: _monthFullYearFormat.format(now),
+        insights: const [
+          'Record some expenses with notes this month to get personalized cut-back tips.',
+        ],
+      );
+    }
+
+    final primary = tips.first;
+    final matched = <TransactionModel>[];
+    final seenIds = <String>{};
+    for (final tip in tips) {
+      for (final tx in tip.matchingTransactions) {
+        if (seenIds.add(tx.id)) matched.add(tx);
+      }
+    }
+
+    return AiQueryResult(
+      query: query,
+      title: primary.title,
+      heroValue: primary.topNoteLabel ?? primary.categoryName,
+      heroSubtitle: primary.badge,
+      heroColor: primary.accentColor,
+      periodLabel: _monthFullYearFormat.format(now),
+      insights: tips.map((t) => t.message).toList(),
+      matchedTransactions: matched,
+    );
+  }
 
   static bool _isPredictionQuery(String q) {
     // Guard: "every month"/"each month" queries are historical, not forecasts.
@@ -251,9 +342,26 @@ class FinancialAiAssistant {
 
   /// Returns true for queries asking for a historical month-by-month series.
   static bool _isMonthlyHistoricalQuery(String q) {
+    final isMonthlyPrefix = q.contains('monthly ') &&
+        !q.contains('predict') &&
+        !q.contains('forecast') &&
+        !q.contains('next month') &&
+        !q.contains('compare') &&
+        !q.contains('comparison') &&
+        !q.contains(' vs ') &&
+        !q.contains('last month') &&
+        !q.contains('this month');
+
     return q.contains('every month') ||
         q.contains('each month') ||
+        q.contains('all months') ||
+        q.contains('all month') ||
+        q.contains('across months') ||
+        q.contains('across all months') ||
         q.contains('month by month') ||
+        q.contains('month wise') ||
+        q.contains('month-wise') ||
+        q.contains('monthwise') ||
         q.contains('monthly spending') ||
         q.contains('monthly expenses') ||
         q.contains('monthly expenditure') ||
@@ -265,6 +373,7 @@ class FinancialAiAssistant {
         q.contains('monthly shopping') ||
         q.contains('monthly bills') ||
         q.contains('monthly health') ||
+        isMonthlyPrefix ||
         q.contains('per month') ||
         q.contains('for the last') ||
         q.contains('for the past') ||
@@ -401,13 +510,78 @@ class FinancialAiAssistant {
         q.contains('transactions count');
   }
 
+  /// Infers whether the user query explicitly refers to income or expense
+  /// based on directional action words (e.g. "received" vs "given").
+  static String? _inferQueryTransactionType(String q) {
+    final lowerQ = q.toLowerCase();
+    const incomeCues = [
+      'received',
+      'receive',
+      'recieved', // common typo
+      'got',
+      'earned',
+      'earn',
+      'income',
+      'salary',
+      'revenue',
+      'credited',
+      'won',
+      'collected',
+    ];
+    const expenseCues = [
+      'given',
+      'give',
+      'spent',
+      'spend',
+      'spending',
+      'paid',
+      'pay',
+      'sent',
+      'bought',
+      'purchased',
+      'debited',
+      'expense',
+      'expenses',
+      'cost',
+    ];
+
+    bool hasWord(String word) => _wordBoundaryRegex(word).hasMatch(lowerQ);
+
+    final hasIncome = incomeCues.any(hasWord);
+    final hasExpense = expenseCues.any(hasWord);
+
+    if (hasIncome && !hasExpense) return 'income';
+    if (hasExpense && !hasIncome) return 'expense';
+    return null;
+  }
+
+  static bool _isRewardOrGrantQuery(String q) {
+    final lowerQ = q.toLowerCase();
+    const keywords = [
+      'reward',
+      'rewards',
+      'cashback',
+      'cash back',
+      'bonus',
+      'bonuses',
+      'rebate',
+      'grant',
+      'grants',
+    ];
+    return keywords.any(
+      (w) => _wordBoundaryRegex(w).hasMatch(lowerQ),
+    );
+  }
+
   static bool _isIncomeQuery(String q) {
-    return q.contains('earn') ||
+    return _inferQueryTransactionType(q) == 'income' ||
+        q.contains('earn') ||
         q.contains('earned') ||
         q.contains('income') ||
         q.contains('salary') ||
         q.contains('revenue') ||
-        q.contains('received');
+        q.contains('received') ||
+        q.contains('recieved');
   }
 
   static double? _extractAmountThreshold(String q) {
@@ -431,33 +605,33 @@ class FinancialAiAssistant {
     if (q.contains('today')) {
       final start = DateTime(now.year, now.month, now.day);
       final end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-      return _DateRange(start, end, "Today (${DateFormat('MMM dd').format(start)})");
+      return _DateRange(start, end, "Today (${_monthShortDayFormat.format(start)})");
     }
 
     if (q.contains('yesterday')) {
       final y = now.subtract(const Duration(days: 1));
       final start = DateTime(y.year, y.month, y.day);
       final end = DateTime(y.year, y.month, y.day, 23, 59, 59, 999);
-      return _DateRange(start, end, "Yesterday (${DateFormat('MMM dd').format(start)})");
+      return _DateRange(start, end, "Yesterday (${_monthShortDayFormat.format(start)})");
     }
 
     if (q.contains('this week') || q.contains('current week')) {
       final monday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
       final end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-      return _DateRange(monday, end, "This Week (${DateFormat('MMM dd').format(monday)} – ${DateFormat('MMM dd').format(end)})");
+      return _DateRange(monday, end, "This Week (${_monthShortDayFormat.format(monday)} – ${_monthShortDayFormat.format(end)})");
     }
 
     if (q.contains('last week')) {
       final thisMonday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
       final lastMonday = thisMonday.subtract(const Duration(days: 7));
       final lastSunday = thisMonday.subtract(const Duration(milliseconds: 1));
-      return _DateRange(lastMonday, lastSunday, "Last Week (${DateFormat('MMM dd').format(lastMonday)} – ${DateFormat('MMM dd').format(lastSunday)})");
+      return _DateRange(lastMonday, lastSunday, "Last Week (${_monthShortDayFormat.format(lastMonday)} – ${_monthShortDayFormat.format(lastSunday)})");
     }
 
     if (q.contains('last month') || q.contains('previous month')) {
       final start = DateTime(now.year, now.month - 1, 1);
       final end = DateTime(now.year, now.month, 0, 23, 59, 59, 999);
-      return _DateRange(start, end, DateFormat('MMMM yyyy').format(start));
+      return _DateRange(start, end, _monthFullYearFormat.format(start));
     }
 
     if (q.contains('this year') || q.contains('current year')) {
@@ -473,7 +647,7 @@ class FinancialAiAssistant {
     return _DateRange(
       start,
       end,
-      "Current month to date (${DateFormat('MMM d').format(start)} – ${DateFormat('MMM d').format(DateTime(now.year, now.month, nowDay))})",
+      "Current month to date (${_monthShortDFormat.format(start)} – ${_monthShortDFormat.format(DateTime(now.year, now.month, nowDay))})",
     );
   }
 
@@ -481,18 +655,86 @@ class FinancialAiAssistant {
   // Category Matching
   // ──────────────────────────────────────────────────────────────────────────
 
-  static CategoryModel? _findMatchingCategory(String q, List<CategoryModel> categories) {
-    final lowerQ = q.toLowerCase();
+  /// Lightweight singularizer for matching category names across singular/plural
+  /// forms (e.g. "rewards" -> "reward", "grants" -> "grant", "groceries" -> "grocery").
+  static String _singularize(String word) {
+    if (word.endsWith('ies') && word.length > 4) {
+      return '${word.substring(0, word.length - 3)}y';
+    }
+    if (word.endsWith('es') &&
+        word.length > 3 &&
+        (word.endsWith('ses') ||
+            word.endsWith('xes') ||
+            word.endsWith('zes') ||
+            word.endsWith('ches') ||
+            word.endsWith('shes'))) {
+      return word.substring(0, word.length - 2);
+    }
+    if (word.endsWith('s') && !word.endsWith('ss') && word.length > 3) {
+      return word.substring(0, word.length - 1);
+    }
+    return word;
+  }
 
-    // 1. Whole-word match with user categories (avoids false substring matches)
-    for (var cat in categories) {
-      final name = cat.name.trim().toLowerCase();
-      if (name.isNotEmpty) {
-        final pattern = RegExp(r'\b' + RegExp.escape(name) + r'\b');
-        if (pattern.hasMatch(lowerQ)) {
-          return cat;
-        }
+  static List<String> _tokenizeNormalized(String text) {
+    return _tokenRegex
+        .allMatches(text.toLowerCase())
+        .map((m) => _singularize(m.group(0)!))
+        .toList();
+  }
+
+  static CategoryModel _disambiguateCategoryMatches(
+    String lowerQ,
+    List<CategoryModel> matches,
+    List<TransactionModel>? transactions,
+  ) {
+    if (matches.length == 1) return matches.first;
+
+    final preferredType = _inferQueryTransactionType(lowerQ);
+    if (preferredType != null) {
+      final typedMatches = matches.where((c) => c.type == preferredType).toList();
+      if (typedMatches.isNotEmpty) return typedMatches.first;
+    }
+
+    if (transactions != null && transactions.isNotEmpty) {
+      final counts = <String, int>{};
+      for (final t in transactions) {
+        counts[t.categoryId] = (counts[t.categoryId] ?? 0) + 1;
       }
+      matches.sort((a, b) => (counts[b.id] ?? 0).compareTo(counts[a.id] ?? 0));
+    }
+
+    return matches.first;
+  }
+
+  static CategoryModel? _findMatchingCategory(
+    String q,
+    List<CategoryModel> categories, {
+    List<TransactionModel>? transactions,
+  }) {
+    final lowerQ = q.toLowerCase();
+    final queryTokens = _tokenizeNormalized(lowerQ);
+    final queryTokenSet = queryTokens.toSet();
+
+    // 1. Direct name match (whole-word or singular/plural normalized)
+    final directMatches = <CategoryModel>[];
+    for (final cat in categories) {
+      final name = cat.name.trim().toLowerCase();
+      if (name.isEmpty) continue;
+
+      if (_wordBoundaryRegex(name).hasMatch(lowerQ)) {
+        directMatches.add(cat);
+        continue;
+      }
+
+      final catTokens = _tokenizeNormalized(name);
+      if (catTokens.isNotEmpty && catTokens.every(queryTokenSet.contains)) {
+        directMatches.add(cat);
+      }
+    }
+
+    if (directMatches.isNotEmpty) {
+      return _disambiguateCategoryMatches(lowerQ, directMatches, transactions);
     }
 
     // 2. Synonyms mapping to common finance categories
@@ -506,22 +748,31 @@ class FinancialAiAssistant {
       'education': ['education', 'course', 'books', 'school', 'college', 'tuition', 'study', 'learning'],
       'salary': ['salary', 'salaries', 'paycheck', 'pay', 'wage', 'wages'],
       'freelance': ['freelance', 'freelancing', 'gig', 'side income', 'consulting'],
+      'rewards': ['reward', 'rewards', 'cashback', 'cash back', 'bonus', 'bonuses', 'rebate'],
+      'grants': ['grant', 'grants', 'stipend', 'scholarship', 'subsidy'],
+      'gifts': ['gift', 'gifts', 'present', 'presents'],
       'misc': ['misc', 'miscellaneous', 'other', 'random'],
     };
 
-    for (var entry in synonyms.entries) {
-      for (var word in entry.value) {
-        final pattern = RegExp(r'\b' + RegExp.escape(word) + r'\b');
-        if (pattern.hasMatch(lowerQ)) {
-          // See if there's a category with this synonym or group name
-          for (var cat in categories) {
-            final catLower = cat.name.toLowerCase();
-            if (catLower.contains(entry.key) || entry.value.any((w) => catLower.contains(w))) {
-              return cat;
-            }
+    final synonymMatches = <CategoryModel>[];
+    for (final entry in synonyms.entries) {
+      final matchedQuery =
+          entry.value.any((word) => _wordBoundaryRegex(word).hasMatch(lowerQ));
+      if (!matchedQuery) continue;
+
+      for (final cat in categories) {
+        final catLower = cat.name.toLowerCase();
+        if (catLower.contains(entry.key) ||
+            entry.value.any((w) => catLower.contains(w))) {
+          if (!synonymMatches.any((m) => m.id == cat.id)) {
+            synonymMatches.add(cat);
           }
         }
       }
+    }
+
+    if (synonymMatches.isNotEmpty) {
+      return _disambiguateCategoryMatches(lowerQ, synonymMatches, transactions);
     }
 
     return null;
@@ -540,12 +791,39 @@ class FinancialAiAssistant {
     CurrencyModel currency,
     DateTime now,
   ) {
-    final CategoryModel? matchedCat = _findMatchingCategory(query, categories);
-    final isSavings = _isSavingsQuery(query) && !_isIncomeQuery(query);
-    final isIncome = !isSavings && _isIncomeQuery(query);
+    final CategoryModel? matchedCat = _findMatchingCategory(
+      query,
+      categories,
+      transactions: transactions,
+    );
+    final inferredType = _inferQueryTransactionType(query);
+    final isRewardNoteFallback = matchedCat == null && _isRewardOrGrantQuery(query);
+    final isSavings = _isSavingsQuery(query) &&
+        inferredType != 'income' &&
+        !_isIncomeQuery(query);
+    final isIncome = !isSavings &&
+        (inferredType == 'income' ||
+            (inferredType == null &&
+                (_isIncomeQuery(query) ||
+                    matchedCat?.type == 'income' ||
+                    isRewardNoteFallback)));
     final String targetType = isSavings
         ? 'all'
         : (isIncome ? 'income' : 'expense');
+
+    bool matchesNoteFallback(TransactionModel t) {
+      if (!isRewardNoteFallback) return true;
+      final noteLower = t.note.toLowerCase();
+      const keywords = [
+        'reward',
+        'cashback',
+        'cash back',
+        'bonus',
+        'rebate',
+        'grant',
+      ];
+      return keywords.any((k) => noteLower.contains(k));
+    }
 
     // Determine the window size (how many months back to look)
     final windowSize = _extractMonthCount(query); // null = all available
@@ -560,15 +838,20 @@ class FinancialAiAssistant {
 
       if (t.type == 'expense') {
         if (matchedCat != null && t.categoryId != matchedCat.id) continue;
+        if (isRewardNoteFallback && !matchesNoteFallback(t)) continue;
         expenseSums[key] = (expenseSums[key] ?? 0.0) + t.amount;
       } else if (t.type == 'income') {
         if (!isSavings && matchedCat != null && t.categoryId != matchedCat.id) continue;
+        if (!isSavings && isRewardNoteFallback && !matchesNoteFallback(t)) continue;
         incomeSums[key] = (incomeSums[key] ?? 0.0) + t.amount;
       }
     }
 
-    // Build union of all month keys from both maps
-    final allKeys = <String>{...expenseSums.keys, ...incomeSums.keys}.toList()..sort();
+    // Build union of all month keys from relevant maps
+    final Set<String> relevantKeys = isSavings
+        ? {...expenseSums.keys, ...incomeSums.keys}
+        : (isIncome ? incomeSums.keys.toSet() : expenseSums.keys.toSet());
+    final allKeys = relevantKeys.toList()..sort();
 
     // Trim to window if requested (most recent N months)
     final trimmedKeys = windowSize != null && allKeys.length > windowSize
@@ -613,7 +896,7 @@ class FinancialAiAssistant {
       final parts = key.split('-');
       final y = int.parse(parts[0]);
       final m = int.parse(parts[1]);
-      return DateFormat('MMM yyyy').format(DateTime(y, m));
+      return _monthYearFormat.format(DateTime(y, m));
     }
 
     // Current month key
@@ -666,6 +949,7 @@ class FinancialAiAssistant {
       if (isSavings) return t.type == 'expense' || t.type == 'income';
       if (t.type != targetType) return false;
       if (matchedCat != null && t.categoryId != matchedCat.id) return false;
+      if (isRewardNoteFallback && !matchesNoteFallback(t)) return false;
       return true;
     }).toList();
 
@@ -674,27 +958,43 @@ class FinancialAiAssistant {
     final typeLabel = isSavings ? 'Savings' : (isIncome ? 'Income' : 'Spending');
     final insights = <String>[
       '${trimmedKeys.length} month${trimmedKeys.length == 1 ? '' : 's'} analyzed',
+      'Total: ${total < 0 ? '-' : ''}$sym${total.abs().formatIndianCurrency()}',
       'Average: $sym${average.abs().formatIndianCurrency()}/month',
-      if (bestMonth != null) 'Lowest spending: $sym${worstAmt.formatIndianCurrency()} ($bestMonth)',
-      if (worstMonth != null) '${isIncome || isSavings ? "Best" : "Highest spending"}: $sym${bestAmt.abs().formatIndianCurrency()} ($worstMonth)',
+      if (isIncome || isSavings) ...[
+        if (bestMonth != null) 'Best: $sym${bestAmt.abs().formatIndianCurrency()} ($bestMonth)',
+        if (worstMonth != null) 'Lowest: $sym${worstAmt.abs().formatIndianCurrency()} ($worstMonth)',
+      ] else ...[
+        if (bestMonth != null) 'Lowest spending: $sym${worstAmt.formatIndianCurrency()} ($bestMonth)',
+        if (worstMonth != null) 'Highest spending: $sym${bestAmt.abs().formatIndianCurrency()} ($worstMonth)',
+      ],
     ];
 
-    // Hero: show average if query mentions "average", else total
+    // Hero: show average if query mentions "average", total if "all month(s)", else best/highest month
     final showAverage = query.contains('average') || query.contains('avg');
+    final showTotal = !showAverage &&
+        (query.contains('all month') || query.contains('total'));
     final heroVal = showAverage
         ? '$sym${average.abs().formatIndianCurrency()}/mo avg'
-        : (bestAmt >= 0
-            ? '$sym${bestAmt.formatIndianCurrency()}'
-            : '-$sym${bestAmt.abs().formatIndianCurrency()}');
+        : showTotal
+            ? (total >= 0
+                ? '$sym${total.formatIndianCurrency()}'
+                : '-$sym${total.abs().formatIndianCurrency()}')
+            : (bestAmt >= 0
+                ? '$sym${bestAmt.formatIndianCurrency()}'
+                : '-$sym${bestAmt.abs().formatIndianCurrency()}');
 
     final heroColor = isSavings
-        ? (bestAmt >= 0 ? const Color(0xFF00FE06) : const Color(0xFFFE0000))
+        ? ((showTotal ? total : bestAmt) >= 0 ? const Color(0xFF00FE06) : const Color(0xFFFE0000))
         : (isIncome ? const Color(0xFF00FE06) : const Color(0xFFFE0000));
 
-    final catLabel = matchedCat != null ? '${matchedCat.icon} ${matchedCat.name} ' : '';
+    final catLabel = matchedCat != null
+        ? '${matchedCat.icon} ${matchedCat.name} '
+        : (isRewardNoteFallback ? '🎁 Rewards ' : '');
     final title = showAverage
         ? 'Average Monthly $catLabel$typeLabel'
-        : '${isIncome || isSavings ? "Best" : "Highest"} Month: $catLabel$typeLabel';
+        : showTotal
+            ? 'All Months: $catLabel$typeLabel'
+            : '${isIncome || isSavings ? "Best" : "Highest"} Month: $catLabel$typeLabel';
 
     final periodLabel = windowSize != null
         ? 'Last $windowSize months'
@@ -860,7 +1160,7 @@ class FinancialAiAssistant {
     );
   }
 
-  /// 4. Category-specific spending (e.g. "How much did I spend on food this month?")
+  /// 4. Category-specific spending/income (e.g. "How much did I spend on food this month?" or "gifts received")
   static AiQueryResult _handleCategorySpending(
     String query,
     CategoryModel category,
@@ -869,6 +1169,8 @@ class FinancialAiAssistant {
     CurrencyModel currency,
     DateTime now,
   ) {
+    final isIncome = category.type == 'income';
+    final accentColor = isIncome ? const Color(0xFF00FE06) : const Color(0xFFFE0000);
     final range = _resolveDateRange(query, now);
     final targetTrans = transactions.where((t) {
       if (t.categoryId != category.id) return false;
@@ -879,18 +1181,18 @@ class FinancialAiAssistant {
 
     final catTotal = targetTrans.fold<double>(0.0, (sum, t) => sum + t.amount);
 
-    // Calculate total expenses for percentage of budget
-    final allMonthExpense = transactions.where((t) {
-      if (t.type != 'expense') return false;
+    // Calculate total expenses or income in the period for percentage share
+    final allMonthTotal = transactions.where((t) {
+      if (t.type != category.type) return false;
       final d = DateTime.fromMillisecondsSinceEpoch(t.date);
       return (d.isAfter(range.start) || d.isAtSameMomentAs(range.start)) &&
           (d.isBefore(range.end) || d.isAtSameMomentAs(range.end));
     }).fold<double>(0.0, (sum, t) => sum + t.amount);
 
-    final pctOfTotal = allMonthExpense > 0 ? (catTotal / allMonthExpense) * 100 : 0.0;
+    final pctOfTotal = allMonthTotal > 0 ? (catTotal / allMonthTotal) * 100 : 0.0;
 
     final insights = <String>[
-      "${category.name} accounts for ${pctOfTotal.toStringAsFixed(1)}% of your expenses",
+      "${category.name} accounts for ${pctOfTotal.toStringAsFixed(1)}% of your ${isIncome ? 'income' : 'expenses'}",
       "${targetTrans.length} transaction${targetTrans.length == 1 ? '' : 's'} recorded",
     ];
 
@@ -901,9 +1203,9 @@ class FinancialAiAssistant {
 
     return AiQueryResult(
       query: query,
-      title: "${category.icon} ${category.name} spending",
+      title: "${category.icon} ${category.name} ${isIncome ? 'income' : 'spending'}",
       heroValue: "${currency.symbol}${catTotal.formatIndianCurrency()}",
-      heroColor: const Color(0xFFFE0000),
+      heroColor: accentColor,
       periodLabel: "Period: ${range.label}",
       categoryBreakdown: [
         AiCategoryBreakdownItem(
@@ -912,7 +1214,7 @@ class FinancialAiAssistant {
           icon: category.icon,
           amount: catTotal,
           percentage: pctOfTotal,
-          color: const Color(0xFFFE0000),
+          color: accentColor,
         ),
       ],
       insights: insights,

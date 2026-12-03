@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../base/micro_animations.dart';
 
 class CustomTabBar extends StatelessWidget {
   final int currentIndex;
@@ -66,8 +67,8 @@ class CustomTabBar extends StatelessWidget {
 
             // Active Pill Layer
             AnimatedPositioned(
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.easeOutQuart,
+              duration: const Duration(milliseconds: 380),
+              curve: Curves.easeOutCubic,
               left: translateX,
               top: 6,
               bottom: 6,
@@ -139,28 +140,35 @@ class CustomTabBar extends StatelessWidget {
 
   Widget _buildTabItem(int index, String label, String assetName) {
     final isFocused = currentIndex == index;
-    final color = isFocused ? Colors.black : Colors.white.withValues(alpha: 0.6);
+    final targetColor = isFocused ? Colors.black : Colors.white.withValues(alpha: 0.6);
 
     return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: TactileScale(
+        pressedScale: 0.90,
+        duration: const Duration(milliseconds: 100),
+        reverseDuration: const Duration(milliseconds: 160),
         onTap: () {
           HapticFeedback.lightImpact();
           onTap(index);
         },
         child: TweenAnimationBuilder<Color?>(
-          tween: ColorTween(begin: color, end: color),
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeOutQuart,
+          tween: ColorTween(end: targetColor),
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
           builder: (context, animColor, child) {
             return Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  assetName,
-                  width: 24,
-                  height: 24,
-                  color: animColor,
+                AnimatedScale(
+                  scale: isFocused ? 1.08 : 1.0,
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutBack,
+                  child: Image.asset(
+                    assetName,
+                    width: 24,
+                    height: 24,
+                    color: animColor,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Flexible(

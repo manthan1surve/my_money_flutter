@@ -8,6 +8,7 @@ import '../../models/models.dart';
 import '../../core/currency_format.dart';
 import '../../core/theme.dart';
 import '../../services/financial_ai_assistant.dart';
+import '../base/micro_animations.dart';
 import 'loading_spinner.dart';
 import 'transaction_details_dialog.dart';
 
@@ -60,6 +61,16 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
   AiQueryResult? _currentResult;
   String? _activeChip;
   int _activeQuerySeq = 0;
+  static const int _maxCacheEntries = 30;
+  static final Map<String, AiQueryResult> _queryCache = {};
+
+  static void _putCacheEntry(String key, AiQueryResult value) {
+    _queryCache.remove(key);
+    if (_queryCache.length >= _maxCacheEntries) {
+      _queryCache.remove(_queryCache.keys.first);
+    }
+    _queryCache[key] = value;
+  }
 
   @override
   void dispose() {
@@ -74,6 +85,22 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
 
     HapticFeedback.lightImpact();
     _focusNode.unfocus();
+
+    final cacheKey =
+        '${identityHashCode(widget.transactions)}_${widget.transactions.length}_'
+        '${identityHashCode(widget.categories)}_${widget.categories.length}_'
+        '${widget.currency.code}_${text.toLowerCase()}';
+    final cached = _queryCache.remove(cacheKey);
+    if (cached != null) {
+      _queryCache[cacheKey] = cached;
+      setState(() {
+        _currentResult = cached;
+        _isLoading = false;
+        _activeChip = text;
+        _queryController.text = text;
+      });
+      return;
+    }
 
     setState(() {
       _isLoading = true;
@@ -93,6 +120,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
       );
 
       final result = await compute(_processAiQueryInBackground, input);
+      _putCacheEntry(cacheKey, result);
 
       if (mounted && _activeQuerySeq == currentSeq) {
         setState(() {
@@ -405,9 +433,9 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
               ),
               const Spacer(),
               if (_currentResult != null || _queryController.text.isNotEmpty)
-                GestureDetector(
+                TactileScale(
+                  pressedScale: 0.88,
                   onTap: _clearQuery,
-                  behavior: HitTestBehavior.opaque,
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
@@ -473,9 +501,9 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                       child: Icon(Icons.cancel, color: Colors.white.withValues(alpha: 0.4), size: 18),
                     ),
                   ),
-                GestureDetector(
+                TactileScale(
+                  pressedScale: 0.88,
                   onTap: () => _runQuery(_queryController.text),
-                  behavior: HitTestBehavior.opaque,
                   child: Container(
                     width: 40,
                     height: 40,
@@ -508,9 +536,9 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                 final isSelected = _activeChip == q;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: GestureDetector(
+                  child: TactileScale(
+                    pressedScale: 0.92,
                     onTap: () => _runQuery(q),
-                    behavior: HitTestBehavior.opaque,
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 250),
                       curve: Curves.easeOutCubic,

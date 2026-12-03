@@ -8,6 +8,7 @@ import '../base/base_screen.dart';
 import '../base/base_card.dart';
 import '../base/ui_factory.dart';
 import '../base/base_dialog.dart';
+import '../base/micro_animations.dart';
 import '../components/blur_button.dart';
 import '../components/validation_dialog.dart';
 import '../../core/currency_format.dart';
@@ -358,7 +359,8 @@ class _AccountItemWidgetState extends State<_AccountItemWidget> {
                 opacity: _isDeleteRevealed ? 1.0 : 0.0,
                 duration: const Duration(milliseconds: 350),
                 curve: Curves.easeOutCubic,
-                child: GestureDetector(
+                child: TactileScale(
+                  pressedScale: 0.92,
                   onTap: _handleRemove,
                   child: Container(
                     width: 125,
@@ -440,37 +442,47 @@ class _AccountItemWidgetState extends State<_AccountItemWidget> {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            Material(
-                              color: Colors.white.withValues(alpha: 0.05),
-                              shape: const CircleBorder(),
-                              clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                onTap: widget.onEdit,
-                                child: Padding(
-                                  padding: EdgeInsets.all(8.0),
-                                  child: Image.asset(
-                                    'assets/edit.png',
-                                    color: Colors.white70,
-                                    width: 18,
-                                    height: 18,
-                                  ),
+                            TactileScale(
+                              pressedScale: 0.88,
+                              onTap: widget.onEdit,
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.05),
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: Image.asset(
+                                  'assets/edit.png',
+                                  color: Colors.white70,
+                                  width: 18,
+                                  height: 18,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Material(
-                              color: Colors.white.withValues(alpha: 0.05),
-                              shape: const CircleBorder(),
-                              clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                onTap: () {
-                                  setState(() {
-                                    _isDeleteRevealed = !_isDeleteRevealed;
-                                  });
-                                },
-                                child: const Padding(
-                                  padding: EdgeInsets.all(8.0),
-                                  child: Icon(Icons.close, color: Colors.white70, size: 20),
+                            TactileScale(
+                              pressedScale: 0.88,
+                              onTap: () {
+                                setState(() {
+                                  _isDeleteRevealed = !_isDeleteRevealed;
+                                });
+                              },
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: _isDeleteRevealed
+                                      ? const Color(0xFFFE0000).withValues(alpha: 0.2)
+                                      : Colors.white.withValues(alpha: 0.05),
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  _isDeleteRevealed ? Icons.arrow_forward_ios : Icons.close,
+                                  color: _isDeleteRevealed ? const Color(0xFFFE0000) : Colors.white70,
+                                  size: 18,
                                 ),
                               ),
                             ),

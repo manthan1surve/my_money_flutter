@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../components/app_background.dart';
 import '../../core/theme.dart';
+import 'micro_animations.dart';
 
 /// Abstract base widget for all screens in the application.
 abstract class BaseScreen extends StatefulWidget {
@@ -51,12 +52,9 @@ abstract class BaseScreenState<T extends BaseScreen> extends State<T> {
       child: Row(
         children: [
           if (showBackButton) ...[
-            GestureDetector(
-              onTap: () {
-                HapticFeedback.lightImpact();
-                onBackTapped();
-              },
-              behavior: HitTestBehavior.opaque,
+            TactileScale(
+              pressedScale: 0.88,
+              onTap: onBackTapped,
               child: Container(
                 width: 40,
                 height: 40,

@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../base/base_dialog.dart';
+import '../base/micro_animations.dart';
 
 class DropdownSelector<T> extends StatefulWidget {
   final String? label;
@@ -89,7 +90,8 @@ class _DropdownSelectorState<T> extends State<DropdownSelector<T>> {
                 ),
               ),
             ),
-          GestureDetector(
+          TactileScale(
+            pressedScale: 0.97,
             onTap: _showModal,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),

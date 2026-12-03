@@ -4,11 +4,15 @@ import 'package:flutter/material.dart';
 class LoadingSpinner extends StatefulWidget {
   final double size;
   final double strokeWidth;
+  final bool isFinishing;
+  final VoidCallback? onFinishComplete;
 
   const LoadingSpinner({
     super.key,
     this.size = 22,
     this.strokeWidth = 3.5,
+    this.isFinishing = false,
+    this.onFinishComplete,
   });
 
   @override
@@ -17,6 +21,7 @@ class LoadingSpinner extends StatefulWidget {
 
 class _LoadingSpinnerState extends State<LoadingSpinner> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  bool _finishNotified = false;
 
   @override
   void initState() {
@@ -24,7 +29,36 @@ class _LoadingSpinnerState extends State<LoadingSpinner> with SingleTickerProvid
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
-    )..repeat();
+    );
+    if (widget.isFinishing) {
+      _completeCurrentCycle();
+    } else {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant LoadingSpinner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isFinishing && !oldWidget.isFinishing) {
+      _completeCurrentCycle();
+    } else if (!widget.isFinishing && oldWidget.isFinishing) {
+      _finishNotified = false;
+      _controller.repeat();
+    }
+  }
+
+  void _completeCurrentCycle() {
+    if (_finishNotified) return;
+    final current = _controller.value;
+    // Complete at least a subtle remainder if already near 1.0, otherwise finish to 1.0
+    final startFrom = current >= 0.98 ? 0.0 : current;
+    _controller.forward(from: startFrom).whenComplete(() {
+      if (mounted && widget.isFinishing && !_finishNotified) {
+        _finishNotified = true;
+        widget.onFinishComplete?.call();
+      }
+    });
   }
 
   @override

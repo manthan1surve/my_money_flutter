@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme.dart';
 import '../../providers/app_provider.dart';
+import '../../services/bank_alert_service.dart';
 import 'onboarding_screen.dart';
 import 'login_screen.dart';
 import 'dashboard_screen.dart';
@@ -13,22 +14,50 @@ import '../components/floating_action_button.dart';
 import '../components/loading_spinner.dart';
 import '../components/app_background.dart';
 
-class AppNavigator extends StatelessWidget {
+class AppNavigator extends StatefulWidget {
   const AppNavigator({super.key});
 
   @override
+  State<AppNavigator> createState() => _AppNavigatorState();
+}
+
+class _AppNavigatorState extends State<AppNavigator> {
+  bool _showingLoader = true;
+  bool _finishingLoader = false;
+  bool _lastProviderLoading = true;
+
+  @override
   Widget build(BuildContext context) {
-    final loading = context.select((AppProvider p) => p.loading);
+    final providerLoading = context.select((AppProvider p) => p.loading);
     final hasSeenOnboarding = context.select((AppProvider p) => p.hasSeenOnboarding);
     final hasUser = context.select((AppProvider p) => p.user != null);
 
+    if (providerLoading && !_lastProviderLoading) {
+      // Subsequent loading transition (e.g., login/logout)
+      _showingLoader = true;
+      _finishingLoader = false;
+    } else if (!providerLoading && _showingLoader && !_finishingLoader) {
+      // Data is ready; let the current spinner rotation finish cleanly before switching
+      _finishingLoader = true;
+    }
+    _lastProviderLoading = providerLoading;
+
     Widget content;
-    if (loading) {
-      content = const Scaffold(
+    if (_showingLoader) {
+      content = Scaffold(
         backgroundColor: AppColors.background,
-        key: ValueKey('loading'),
+        key: const ValueKey('loading'),
         body: AppBackground(
-          child: LoadingSpinner(),
+          child: LoadingSpinner(
+            isFinishing: _finishingLoader,
+            onFinishComplete: () {
+              if (!mounted) return;
+              setState(() {
+                _showingLoader = false;
+                _finishingLoader = false;
+              });
+            },
+          ),
         ),
       );
     } else if (!hasSeenOnboarding) {
@@ -55,8 +84,30 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      BankAlertService.instance.init();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      BankAlertService.instance.checkPendingTransaction();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
