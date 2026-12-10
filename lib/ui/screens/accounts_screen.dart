@@ -308,7 +308,8 @@ class _AccountItemWidget extends StatefulWidget {
   State<_AccountItemWidget> createState() => _AccountItemWidgetState();
 }
 
-class _AccountItemWidgetState extends State<_AccountItemWidget> {
+class _AccountItemWidgetState extends State<_AccountItemWidget>
+    with SingleTickerProviderStateMixin {
   static final TextStyle _nameStyle = GoogleFonts.fraunces(
     color: Colors.white,
     fontSize: 16,
@@ -327,12 +328,53 @@ class _AccountItemWidgetState extends State<_AccountItemWidget> {
   bool _isDeleteRevealed = false;
   bool _isDismissing = false;
 
+  late final AnimationController _revealController;
+  late final Animation<Offset> _slideAnim;
+  late final Animation<double> _fadeAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _revealController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+      reverseDuration: const Duration(milliseconds: 200),
+    );
+    final curved = CurvedAnimation(
+      parent: _revealController,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    _slideAnim = Tween<Offset>(
+      begin: Offset.zero,
+      end: const Offset(-0.22, 0),
+    ).animate(curved);
+    _fadeAnim = curved;
+  }
+
+  @override
+  void dispose() {
+    _revealController.dispose();
+    super.dispose();
+  }
+
+  void _toggleDeleteReveal() {
+    setState(() {
+      _isDeleteRevealed = !_isDeleteRevealed;
+    });
+    if (_isDeleteRevealed) {
+      _revealController.forward();
+    } else {
+      _revealController.reverse();
+    }
+  }
+
   void _handleRemove() async {
     if (!_isDeleteRevealed || _isDismissing) return;
     setState(() {
       _isDismissing = true;
     });
-    await Future.delayed(const Duration(milliseconds: 320));
+    await Future.delayed(const Duration(milliseconds: 280));
     if (mounted) {
       widget.onDelete();
     }
@@ -342,11 +384,11 @@ class _AccountItemWidgetState extends State<_AccountItemWidget> {
   Widget build(BuildContext context) {
     return AnimatedSlide(
       offset: _isDismissing ? const Offset(-1.3, 0) : Offset.zero,
-      duration: const Duration(milliseconds: 320),
+      duration: const Duration(milliseconds: 280),
       curve: Curves.easeInOutCubic,
       child: AnimatedOpacity(
         opacity: _isDismissing ? 0.0 : 1.0,
-        duration: const Duration(milliseconds: 280),
+        duration: const Duration(milliseconds: 240),
         curve: Curves.easeIn,
         child: Stack(
           alignment: Alignment.centerRight,
@@ -355,140 +397,126 @@ class _AccountItemWidgetState extends State<_AccountItemWidget> {
               right: 0,
               top: 0,
               bottom: 0,
-              child: AnimatedOpacity(
-                opacity: _isDeleteRevealed ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 350),
-                curve: Curves.easeOutCubic,
-                child: TactileScale(
-                  pressedScale: 0.92,
-                  onTap: _handleRemove,
-                  child: Container(
-                    width: 125,
-                    padding: const EdgeInsets.only(left: 28, right: 18),
-                    margin: const EdgeInsets.symmetric(vertical: 4.0),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFE0000),
-                      borderRadius: BorderRadius.circular(20),
+              child: IgnorePointer(
+                ignoring: !_isDeleteRevealed,
+                child: FadeTransition(
+                  opacity: _fadeAnim,
+                  child: TactileScale(
+                    pressedScale: 0.92,
+                    onTap: _handleRemove,
+                    child: Container(
+                      width: 125,
+                      padding: const EdgeInsets.only(left: 28, right: 18),
+                      margin: const EdgeInsets.symmetric(vertical: 4.0),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFE0000),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      alignment: Alignment.centerRight,
+                      child: Text('Remove', style: _removeStyle),
                     ),
-                    alignment: Alignment.centerRight,
-                    child: Text('Remove', style: _removeStyle),
                   ),
                 ),
               ),
             ),
-            AnimatedSlide(
-              offset: _isDeleteRevealed ? const Offset(-0.22, 0) : Offset.zero,
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.all(16.0),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0C1214).withValues(alpha: 0.60),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-                      boxShadow: _isDeleteRevealed
-                          ? [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.45),
-                                blurRadius: 12,
-                                offset: const Offset(4, 0),
-                              ),
-                            ]
-                          : [],
-                    ),
-                    child: Row(
-                      children: [
-                        ReorderableDragStartListener(
-                          index: widget.index,
-                          child: Icon(
-                            Icons.drag_handle,
-                            color: Colors.white.withValues(alpha: 0.3),
-                            size: 20,
+            SlideTransition(
+              position: _slideAnim,
+              child: RepaintBoundary(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4.0),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.all(16.0),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0C1214).withValues(alpha: 0.60),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                      ),
+                      child: Row(
+                        children: [
+                          ReorderableDragStartListener(
+                            index: widget.index,
+                            child: Icon(
+                              Icons.drag_handle,
+                              color: Colors.white.withValues(alpha: 0.3),
+                              size: 20,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Text(
-                            widget.account.name,
-                            style: _nameStyle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              widget.account.name,
+                              style: _nameStyle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.35),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8.5),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  widget.balance,
-                                  style: _balanceStyle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            TactileScale(
-                              pressedScale: 0.88,
-                              onTap: widget.onEdit,
-                              child: Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.05),
-                                  shape: BoxShape.circle,
-                                ),
-                                alignment: Alignment.center,
-                                child: Image.asset(
-                                  'assets/edit1.png',
-                                  color: Colors.white70,
-                                  width: 18,
-                                  height: 18,
+                          const SizedBox(width: 12),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.35),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8.5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    widget.balance,
+                                    style: _balanceStyle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            TactileScale(
-                              pressedScale: 0.88,
-                              onTap: () {
-                                setState(() {
-                                  _isDeleteRevealed = !_isDeleteRevealed;
-                                });
-                              },
-                              child: Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: _isDeleteRevealed
-                                      ? const Color(0xFFFE0000).withValues(alpha: 0.2)
-                                      : Colors.white.withValues(alpha: 0.05),
-                                  shape: BoxShape.circle,
-                                ),
-                                alignment: Alignment.center,
-                                child: Icon(
-                                  _isDeleteRevealed ? Icons.arrow_forward_ios : Icons.close,
-                                  color: _isDeleteRevealed ? const Color(0xFFFE0000) : Colors.white70,
-                                  size: 18,
+                              const SizedBox(width: 12),
+                              TactileScale(
+                                pressedScale: 0.88,
+                                onTap: widget.onEdit,
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.05),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Image.asset(
+                                    'assets/edit1.png',
+                                    color: Colors.white70,
+                                    width: 18,
+                                    height: 18,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                              const SizedBox(width: 8),
+                              TactileScale(
+                                pressedScale: 0.88,
+                                onTap: _toggleDeleteReveal,
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: _isDeleteRevealed
+                                        ? const Color(0xFFFE0000).withValues(alpha: 0.2)
+                                        : Colors.white.withValues(alpha: 0.05),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    _isDeleteRevealed ? Icons.arrow_forward_ios : Icons.close,
+                                    color: _isDeleteRevealed ? const Color(0xFFFE0000) : Colors.white70,
+                                    size: 18,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

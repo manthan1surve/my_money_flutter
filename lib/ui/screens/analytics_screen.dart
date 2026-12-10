@@ -16,7 +16,6 @@ import '../components/loading_spinner.dart';
 import '../components/charts.dart';
 import '../components/ask_your_money_section.dart';
 import '../../core/currency_format.dart';
-import '../../services/spending_coach_service.dart';
 
 const List<Color> colors = [
   Color(0xFFFE0000),
@@ -115,7 +114,6 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
   double _maxTrendAmount = 0;
   List<Map<String, dynamic>> _groupedBarData = [];
   double _maxBarAmount = 0;
-  List<SpendingCoachTip> _spendingTips = [];
 
   int _computeSeq = 0;
   List<Account>? _cachedAccounts;
@@ -219,7 +217,6 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
           _maxBarAmount = result.maxBarAmount;
           _avgIncome = result.avgIncome;
           _avgExpense = result.avgExpense;
-          _spendingTips = result.spendingTips;
 
           if (_trendGraph.isNotEmpty) {
             _activeTrendNotifier.value = _trendGraph[_trendDefaultIndex ?? (_trendGraph.length - 1)];
@@ -506,10 +503,6 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                 accountCount: accounts.length,
                 currencySymbol: currency.symbol,
               ),
-              if (_spendingTips.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _buildSpendingCoachCard(),
-              ],
               const SizedBox(height: 12),
 
               AskYourMoneySection(
@@ -1162,128 +1155,6 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
     );
   }
 
-  Widget _buildSpendingCoachCard() {
-    return _SolidCard(
-      margin: EdgeInsets.zero,
-      borderRadius: 28,
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Text(
-                'Money Coach',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(100),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-                ),
-                child: Text(
-                  '${_spendingTips.length} insight${_spendingTips.length == 1 ? '' : 's'}',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          ..._spendingTips.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final tip = entry.value;
-            return Padding(
-              padding: EdgeInsets.only(bottom: idx == _spendingTips.length - 1 ? 0 : 12),
-              child: TactileScale(
-                pressedScale: 0.98,
-                onTap: tip.matchingTransactions.isEmpty
-                    ? null
-                    : () => _showTransactionsListDialog(
-                          tip.matchingTransactions,
-                          '${tip.categoryIcon} ${tip.topNoteLabel ?? tip.categoryName} (${tip.matchingTransactions.length})',
-                        ),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: tip.accentColor.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: tip.accentColor.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: tip.accentColor.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(100),
-                            ),
-                            child: Text(
-                              tip.badge,
-                              style: TextStyle(
-                                color: tip.accentColor,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.6,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              tip.title,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (tip.matchingTransactions.isNotEmpty)
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              color: Colors.white.withValues(alpha: 0.45),
-                              size: 18,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        tip.message,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.78),
-                          fontSize: 13,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
   Widget _buildNetWorthPill({
     required double totalNetWorth,
     required int accountCount,
@@ -1497,7 +1368,6 @@ class _AnalyticsComputeResult {
   final double maxBarAmount;
   final double avgIncome;
   final double avgExpense;
-  final List<SpendingCoachTip> spendingTips;
 
   _AnalyticsComputeResult({
     required this.monthlyTransactions,
@@ -1511,7 +1381,6 @@ class _AnalyticsComputeResult {
     required this.maxBarAmount,
     required this.avgIncome,
     required this.avgExpense,
-    required this.spendingTips,
   });
 }
 
@@ -1773,13 +1642,6 @@ _AnalyticsComputeResult _computeAnalyticsIsolate(_AnalyticsComputeInput input) {
   final avgIncome = activeDays > 0 ? pIncome / activeDays : 0.0;
   final avgExpense = activeDays > 0 ? pExpense / activeDays : 0.0;
 
-  final spendingTips = SpendingCoachService.generateTips(
-    transactions: transactions,
-    categories: categories,
-    currency: input.currency,
-    referenceDate: currentDate,
-  );
-
   return _AnalyticsComputeResult(
     monthlyTransactions: monthlyTransactions,
     mExpense: mExpense,
@@ -1792,6 +1654,5 @@ _AnalyticsComputeResult _computeAnalyticsIsolate(_AnalyticsComputeInput input) {
     maxBarAmount: maxBarAmount,
     avgIncome: avgIncome,
     avgExpense: avgExpense,
-    spendingTips: spendingTips,
   );
 }

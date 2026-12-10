@@ -396,9 +396,49 @@ class _CategoryItemWidget extends StatefulWidget {
   State<_CategoryItemWidget> createState() => _CategoryItemWidgetState();
 }
 
-class _CategoryItemWidgetState extends State<_CategoryItemWidget> {
+class _CategoryItemWidgetState extends State<_CategoryItemWidget>
+    with SingleTickerProviderStateMixin {
   bool _isDeleteRevealed = false;
   bool _isDismissing = false;
+
+  late final AnimationController _revealController;
+  late final Animation<Offset> _slideAnim;
+  late final Animation<double> _fadeAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _revealController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+      reverseDuration: const Duration(milliseconds: 200),
+    );
+    final curved = CurvedAnimation(
+      parent: _revealController,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    _slideAnim = Tween<Offset>(
+      begin: Offset.zero,
+      end: const Offset(-0.24, 0),
+    ).animate(curved);
+    _fadeAnim = curved;
+  }
+
+  @override
+  void dispose() {
+    _revealController.dispose();
+    super.dispose();
+  }
+
+  void _toggleDeleteReveal() {
+    setState(() => _isDeleteRevealed = !_isDeleteRevealed);
+    if (_isDeleteRevealed) {
+      _revealController.forward();
+    } else {
+      _revealController.reverse();
+    }
+  }
 
   void _handleRemove() async {
     if (!_isDeleteRevealed || _isDismissing) return;
@@ -423,119 +463,117 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget> {
             alignment: Alignment.centerRight,
             children: [
               // Red "Remove" action button revealed behind
-              if (_isDeleteRevealed)
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  child: TactileScale(
-                    pressedScale: 0.92,
-                    onTap: _handleRemove,
-                    child: Container(
-                      width: 110,
-                      margin: const EdgeInsets.symmetric(vertical: 2.0),
-                      padding: const EdgeInsets.only(left: 20, right: 16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFE0000),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        'Remove',
-                        style: GoogleFonts.fraunces(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                child: IgnorePointer(
+                  ignoring: !_isDeleteRevealed,
+                  child: FadeTransition(
+                    opacity: _fadeAnim,
+                    child: TactileScale(
+                      pressedScale: 0.92,
+                      onTap: _handleRemove,
+                      child: Container(
+                        width: 110,
+                        margin: const EdgeInsets.symmetric(vertical: 2.0),
+                        padding: const EdgeInsets.only(left: 20, right: 16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFE0000),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          'Remove',
+                          style: GoogleFonts.fraunces(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
+              ),
 
               // Foreground category card
-              AnimatedSlide(
-                offset: _isDeleteRevealed ? const Offset(-0.24, 0) : Offset.zero,
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                child: Container(
-                  padding: const EdgeInsets.all(16.0),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0C1214).withValues(alpha: 0.60),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.10),
+              SlideTransition(
+                position: _slideAnim,
+                child: RepaintBoundary(
+                  child: Container(
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0C1214).withValues(alpha: 0.60),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.10),
+                      ),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Text(
-                        widget.category.icon,
-                        style: const TextStyle(fontSize: 22),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          widget.category.name,
-                          style: GoogleFonts.fraunces(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                    child: Row(
+                      children: [
+                        Text(
+                          widget.category.icon,
+                          style: const TextStyle(fontSize: 22),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Edit Button
-                      TactileScale(
-                        pressedScale: 0.88,
-                        onTap: widget.onEdit,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: Image.asset(
-                            'assets/edit1.png',
-                            color: Colors.white70,
-                            width: 17,
-                            height: 17,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            widget.category.name,
+                            style: GoogleFonts.fraunces(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Toggle Delete Button
-                      TactileScale(
-                        pressedScale: 0.88,
-                        onTap: () => setState(() => _isDeleteRevealed = !_isDeleteRevealed),
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: _isDeleteRevealed
-                                ? const Color(0xFFFE0000).withValues(alpha: 0.2)
-                                : Colors.white.withValues(alpha: 0.06),
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: Icon(
-                            _isDeleteRevealed ? Icons.arrow_forward_ios : Icons.close,
-                            color: _isDeleteRevealed ? const Color(0xFFFE0000) : Colors.white70,
-                            size: 16,
+                        const SizedBox(width: 8),
+                        // Edit Button
+                        TactileScale(
+                          pressedScale: 0.88,
+                          onTap: widget.onEdit,
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Image.asset(
+                              'assets/edit1.png',
+                              color: Colors.white70,
+                              width: 17,
+                              height: 17,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        // Toggle Delete Button
+                        TactileScale(
+                          pressedScale: 0.88,
+                          onTap: _toggleDeleteReveal,
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: _isDeleteRevealed
+                                  ? const Color(0xFFFE0000).withValues(alpha: 0.2)
+                                  : Colors.white.withValues(alpha: 0.06),
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              _isDeleteRevealed ? Icons.arrow_forward_ios : Icons.close,
+                              color: _isDeleteRevealed ? const Color(0xFFFE0000) : Colors.white70,
+                              size: 16,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

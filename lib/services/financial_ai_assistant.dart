@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../core/currency_format.dart';
-import 'spending_coach_service.dart';
 
 /// Item representing a category in an AI query result breakdown.
 class AiCategoryBreakdownItem {
@@ -130,7 +129,6 @@ class FinancialAiAssistant {
   }
 
   static final List<String> suggestedQuestions = [
-    "Where should I spend less?",
     "Monthly expenses",
     "Which category increased?",
     "Food every month",
@@ -170,11 +168,6 @@ class FinancialAiAssistant {
     //    Must be checked BEFORE prediction to prevent "food every month" → forecast conflict.
     if (_isMonthlyHistoricalQuery(cleanQuery)) {
       return _handleMonthlyHistorical(cleanQuery, transactions, categories, currency, now);
-    }
-
-    // 2b. Spending Coach ("where should I spend less?", "where can I cut back?")
-    if (_isSpendingCoachQuery(cleanQuery)) {
-      return _handleSpendingCoach(cleanQuery, transactions, categories, currency, now);
     }
 
     // 3. Future Prediction / Forecasting Intent ("predict", "forecast", "next month", etc.)
@@ -235,72 +228,6 @@ class FinancialAiAssistant {
   // ──────────────────────────────────────────────────────────────────────────
   // Intent Classification Helpers
   // ──────────────────────────────────────────────────────────────────────────
-
-  static bool _isSpendingCoachQuery(String q) {
-    return q.contains('spend less') ||
-        q.contains('cut back') ||
-        q.contains('cut down') ||
-        q.contains('overspend') ||
-        q.contains('over spend') ||
-        q.contains('save money') ||
-        q.contains('reduce spending') ||
-        q.contains('spending advice') ||
-        q.contains('spending coach') ||
-        q.contains('earn more') ||
-        q.contains('earned more') ||
-        q.contains('earn less') ||
-        q.contains('earned less') ||
-        q.contains('income advice') ||
-        q.contains('money coach');
-  }
-
-  static AiQueryResult _handleSpendingCoach(
-    String query,
-    List<TransactionModel> transactions,
-    List<CategoryModel> categories,
-    CurrencyModel currency,
-    DateTime now,
-  ) {
-    final tips = SpendingCoachService.generateTips(
-      transactions: transactions,
-      categories: categories,
-      currency: currency,
-      referenceDate: now,
-    );
-
-    if (tips.isEmpty) {
-      return AiQueryResult(
-        query: query,
-        title: 'Spending Coach',
-        heroValue: 'No expenses yet',
-        heroColor: Colors.white70,
-        periodLabel: _monthFullYearFormat.format(now),
-        insights: const [
-          'Record some expenses with notes this month to get personalized cut-back tips.',
-        ],
-      );
-    }
-
-    final primary = tips.first;
-    final matched = <TransactionModel>[];
-    final seenIds = <String>{};
-    for (final tip in tips) {
-      for (final tx in tip.matchingTransactions) {
-        if (seenIds.add(tx.id)) matched.add(tx);
-      }
-    }
-
-    return AiQueryResult(
-      query: query,
-      title: primary.title,
-      heroValue: primary.topNoteLabel ?? primary.categoryName,
-      heroSubtitle: primary.badge,
-      heroColor: primary.accentColor,
-      periodLabel: _monthFullYearFormat.format(now),
-      insights: tips.map((t) => t.message).toList(),
-      matchedTransactions: matched,
-    );
-  }
 
   static bool _isPredictionQuery(String q) {
     // Guard: "every month"/"each month" queries are historical, not forecasts.
