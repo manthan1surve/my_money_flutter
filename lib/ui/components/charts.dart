@@ -958,7 +958,7 @@ class _CustomLineChartState extends State<CustomLineChart> {
                                   children: [
                                     Text(
                                       activeData['label']?.toString() ?? '',
-                                      style: GoogleFonts.fraunces(
+                                      style: GoogleFonts.inter(
                                         color: Colors.white.withValues(alpha: 0.7),
                                         fontSize: 10,
                                         fontWeight: FontWeight.w500,
@@ -1048,7 +1048,7 @@ class _CustomLineChartState extends State<CustomLineChart> {
                                 onTap: () => _selectIndex(i),
                                 child: AnimatedDefaultTextStyle(
                                   duration: const Duration(milliseconds: 150),
-                                  style: GoogleFonts.fraunces(
+                                  style: GoogleFonts.inter(
                                     color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.6),
                                     fontSize: 11,
                                     fontWeight: isActive ? FontWeight.bold : FontWeight.w500,

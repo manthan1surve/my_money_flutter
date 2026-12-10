@@ -31,7 +31,7 @@ class TransactionItem extends StatefulWidget {
 }
 
 class _TransactionItemState extends State<TransactionItem> {
-  static final TextStyle _frauncesStyle = GoogleFonts.fraunces();
+  static final TextStyle _interStyle = GoogleFonts.inter();
   static const TextStyle _titleStyle = TextStyle(
     color: Colors.white,
     fontSize: 16,
@@ -234,7 +234,7 @@ class _TransactionItemState extends State<TransactionItem> {
             decoration: _buildDecoration(),
             padding: const EdgeInsets.all(15),
             child: DefaultTextStyle.merge(
-              style: _frauncesStyle,
+              style: _interStyle,
               child: Row(
                 children: [
                   _buildLeading(),

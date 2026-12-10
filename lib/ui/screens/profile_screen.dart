@@ -399,15 +399,15 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.of(ctx).pop(null),
-                                child: Text('Cancel', style: GoogleFonts.fraunces(color: Colors.white54, fontSize: 14, fontWeight: FontWeight.w600)),
+                                child: Text('Cancel', style: GoogleFonts.inter(color: Colors.white54, fontSize: 14, fontWeight: FontWeight.w600)),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.of(ctx).pop(false),
-                                child: Text('Append', style: GoogleFonts.fraunces(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                                child: Text('Append', style: GoogleFonts.inter(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.of(ctx).pop(true),
-                                child: Text('Overwrite', style: GoogleFonts.fraunces(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w600)),
+                                child: Text('Overwrite', style: GoogleFonts.inter(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w600)),
                               ),
                             ],
                           ),
@@ -498,7 +498,7 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.of(ctx).pop(),
-                          child: Text('Close', style: GoogleFonts.fraunces(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                          child: Text('Close', style: GoogleFonts.inter(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
                         ),
                       ],
                     ),
@@ -513,11 +513,11 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.of(ctx).pop(false),
-                          child: Text('No', style: GoogleFonts.fraunces(color: Colors.white54, fontSize: 14, fontWeight: FontWeight.w600)),
+                          child: Text('No', style: GoogleFonts.inter(color: Colors.white54, fontSize: 14, fontWeight: FontWeight.w600)),
                         ),
                         TextButton(
                           onPressed: () => Navigator.of(ctx).pop(true),
-                          child: Text('Yes', style: GoogleFonts.fraunces(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w600)),
+                          child: Text('Yes', style: GoogleFonts.inter(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w600)),
                         ),
                       ],
                     ),
@@ -786,7 +786,7 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
                 FocusManager.instance.primaryFocus?.unfocus();
                 Navigator.pop(context);
               },
-              child: Text('Cancel', style: GoogleFonts.fraunces(color: Colors.white70)),
+              child: Text('Cancel', style: GoogleFonts.inter(color: Colors.white70)),
             ),
             TextButton(
               onPressed: () {
@@ -796,7 +796,7 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
                 }
                 Navigator.pop(context);
               },
-              child: Text('Save', style: GoogleFonts.fraunces(color: const Color(0xFF6366F1))),
+              child: Text('Save', style: GoogleFonts.inter(color: const Color(0xFF6366F1))),
             ),
           ],
         );
@@ -860,7 +860,7 @@ class _ImportProgressDialogState extends State<ImportProgressDialog> {
                       alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: Text("OK", style: GoogleFonts.fraunces(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w600)),
+                        child: Text("OK", style: GoogleFonts.inter(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ],
@@ -892,7 +892,7 @@ class _ImportProgressDialogState extends State<ImportProgressDialog> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text("OK", style: GoogleFonts.fraunces(color: Colors.green, fontSize: 14, fontWeight: FontWeight.w600)),
+                child: Text("OK", style: GoogleFonts.inter(color: Colors.green, fontSize: 14, fontWeight: FontWeight.w600)),
               ),
             ],
           );

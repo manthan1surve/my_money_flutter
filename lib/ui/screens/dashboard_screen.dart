@@ -570,7 +570,7 @@ class MonthTransactionsView extends StatelessWidget {
   });
 
   static final _defaultCategory = CategoryModel(id: '', name: '', icon: '', type: '');
-  static final _headerStyle = GoogleFonts.fraunces(
+  static final _headerStyle = GoogleFonts.inter(
     color: Colors.white,
     fontSize: 16,
     fontWeight: FontWeight.w600,

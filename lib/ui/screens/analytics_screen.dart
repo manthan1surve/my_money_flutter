@@ -416,14 +416,14 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                               children: [
                                                 Text(
                                                   acc?.name ?? 'Unknown',
-                                                  style: GoogleFonts.fraunces(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+                                                  style: GoogleFonts.inter(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
                                                 ),
                                                 if (t.note.isNotEmpty) ...[
                                                   const SizedBox(width: 8),
                                                   Expanded(
                                                     child: Text(
                                                       '" ${t.note} "',
-                                                      style: GoogleFonts.fraunces(color: Colors.white.withValues(alpha: 0.4), fontSize: 16, fontStyle: FontStyle.italic),
+                                                      style: GoogleFonts.inter(color: Colors.white.withValues(alpha: 0.4), fontSize: 16, fontStyle: FontStyle.italic),
                                                       maxLines: 1,
                                                       overflow: TextOverflow.ellipsis,
                                                     ),
@@ -600,7 +600,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                       children: [
                                         Text(
                                           "Avg Balance",
-                                          style: GoogleFonts.fraunces(color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
+                                          style: GoogleFonts.inter(color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
                                         ),
                                         const SizedBox(height: 2),
                                         FittedBox(
@@ -629,7 +629,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                       children: [
                                         Text(
                                           "Avg Income",
-                                          style: GoogleFonts.fraunces(color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
+                                          style: GoogleFonts.inter(color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
                                         ),
                                         const SizedBox(height: 2),
                                         FittedBox(
@@ -652,7 +652,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                       children: [
                                         Text(
                                           "Avg Expense",
-                                          style: GoogleFonts.fraunces(color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
+                                          style: GoogleFonts.inter(color: Colors.white.withValues(alpha: 0.4), fontSize: 11),
                                         ),
                                         const SizedBox(height: 2),
                                         FittedBox(
@@ -1232,7 +1232,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
               children: [
                 Text(
                   'Total Net Worth',
-                  style: GoogleFonts.fraunces(
+                  style: GoogleFonts.inter(
                     color: Colors.white,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,

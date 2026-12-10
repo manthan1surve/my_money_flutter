@@ -158,7 +158,7 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
                                   child: AnimatedDefaultTextStyle(
                                     duration: const Duration(milliseconds: 300),
                                     curve: Curves.easeOutCubic,
-                                    style: GoogleFonts.fraunces(
+                                    style: GoogleFonts.inter(
                                       fontSize: 14,
                                       fontWeight: _type == 'expense' ? FontWeight.w700 : FontWeight.w600,
                                       color: _type == 'expense' ? const Color(0xFFFE0000) : Colors.white.withValues(alpha: 0.65),
@@ -180,7 +180,7 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
                                   child: AnimatedDefaultTextStyle(
                                     duration: const Duration(milliseconds: 300),
                                     curve: Curves.easeOutCubic,
-                                    style: GoogleFonts.fraunces(
+                                    style: GoogleFonts.inter(
                                       fontSize: 14,
                                       fontWeight: _type == 'income' ? FontWeight.w700 : FontWeight.w600,
                                       color: _type == 'income' ? const Color(0xFF00A82D) : Colors.white.withValues(alpha: 0.65),
@@ -234,10 +234,10 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
       child: TextField(
         controller: controller,
         textAlign: TextAlign.center,
-        style: GoogleFonts.fraunces(color: Colors.white, fontSize: 14),
+        style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: GoogleFonts.fraunces(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
+          hintStyle: GoogleFonts.inter(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
           contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
           border: InputBorder.none,
         ),
@@ -265,7 +265,7 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Cancel', style: GoogleFonts.fraunces(color: Colors.white70)),
+              child: Text('Cancel', style: GoogleFonts.inter(color: Colors.white70)),
             ),
             TextButton(
               onPressed: () async {
@@ -294,7 +294,7 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
                   _showValidationDialog(e.toString());
                 }
               },
-              child: Text('Save', style: GoogleFonts.fraunces(color: Colors.white)),
+              child: Text('Save', style: GoogleFonts.inter(color: Colors.white)),
             ),
           ],
         );
@@ -485,7 +485,7 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget>
                         alignment: Alignment.centerRight,
                         child: Text(
                           'Remove',
-                          style: GoogleFonts.fraunces(
+                          style: GoogleFonts.inter(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -520,7 +520,7 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget>
                         Expanded(
                           child: Text(
                             widget.category.name,
-                            style: GoogleFonts.fraunces(
+                            style: GoogleFonts.inter(
                               color: Colors.white,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

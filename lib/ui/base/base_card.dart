@@ -47,7 +47,7 @@ abstract class BaseCardWidget extends StatelessWidget {
         boxShadow: buildBoxShadow(context),
       ),
       child: DefaultTextStyle.merge(
-        style: GoogleFonts.fraunces(),
+        style: GoogleFonts.inter(),
         child: buildCardContainer(context, child),
       ),
     );

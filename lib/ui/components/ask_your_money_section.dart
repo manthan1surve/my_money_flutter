@@ -278,7 +278,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                                     children: [
                                       Text(
                                         dateKey,
-                                        style: GoogleFonts.fraunces(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                                        style: GoogleFonts.inter(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                                       ),
                                       const SizedBox(height: 8),
                                       Container(height: 1, color: Colors.white.withValues(alpha: 0.2)),
@@ -327,14 +327,14 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                                                     children: [
                                                       Text(
                                                         acc?.name ?? 'Unknown',
-                                                        style: GoogleFonts.fraunces(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+                                                        style: GoogleFonts.inter(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
                                                       ),
                                                       if (t.note.isNotEmpty) ...[
                                                         const SizedBox(width: 8),
                                                         Expanded(
                                                           child: Text(
                                                             '" ${t.note} "',
-                                                            style: GoogleFonts.fraunces(
+                                                            style: GoogleFonts.inter(
                                                               color: Colors.white.withValues(alpha: 0.4),
                                                               fontSize: 16,
                                                               fontStyle: FontStyle.italic,
@@ -395,7 +395,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
             children: [
               Text(
                 "Ask Your Money",
-                style: GoogleFonts.fraunces(
+                style: GoogleFonts.inter(
                   color: Colors.white,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -428,7 +428,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                     const SizedBox(width: 4),
                     Text(
                       "AI Assistant",
-                      style: GoogleFonts.fraunces(
+                      style: GoogleFonts.inter(
                         color: const Color(0xFF00BCD4),
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
@@ -481,14 +481,14 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                     focusNode: _focusNode,
                     textInputAction: TextInputAction.search,
                     onSubmitted: _runQuery,
-                    style: GoogleFonts.fraunces(
+                    style: GoogleFonts.inter(
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                     decoration: InputDecoration(
                       hintText: "Ask anything about your money...",
-                      hintStyle: GoogleFonts.fraunces(
+                      hintStyle: GoogleFonts.inter(
                         color: Colors.white.withValues(alpha: 0.35),
                         fontSize: 13,
                       ),
@@ -569,7 +569,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                           const SizedBox(width: 6),
                           Text(
                             q,
-                            style: GoogleFonts.fraunces(
+                            style: GoogleFonts.inter(
                               color: isSelected ? Colors.black : Colors.white.withValues(alpha: 0.85),
                               fontSize: 12,
                               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
@@ -613,7 +613,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
             const SizedBox(width: 12),
             Text(
               "Analyzing financial records...",
-              style: GoogleFonts.fraunces(color: Colors.white70, fontSize: 13),
+              style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
             ),
           ],
         ),
@@ -641,7 +641,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
             Expanded(
               child: Text(
                 result.errorMessage ?? "No matching records found.",
-                style: GoogleFonts.fraunces(color: Colors.white70, fontSize: 13),
+                style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
               ),
             ),
           ],
@@ -670,7 +670,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                   children: [
                     Text(
                       result.title,
-                      style: GoogleFonts.fraunces(
+                      style: GoogleFonts.inter(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -1040,7 +1040,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                   children: [
                     Text(
                       "View ${result.matchedTransactions.length} transaction${result.matchedTransactions.length == 1 ? '' : 's'}",
-                      style: GoogleFonts.fraunces(
+                      style: GoogleFonts.inter(
                         color: Colors.white,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,

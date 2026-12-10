@@ -19,14 +19,14 @@ class AppTypography {
         color: AppColors.textPrimary,
       );
 
-  static final TextStyle sectionTitle = GoogleFonts.fraunces(
+  static final TextStyle sectionTitle = GoogleFonts.inter(
         fontSize: 18,
         height: 24 / 18,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       );
 
-  static final TextStyle label = GoogleFonts.fraunces(
+  static final TextStyle label = GoogleFonts.inter(
         fontSize: 13,
         height: 18 / 13,
         fontWeight: FontWeight.w600,
@@ -45,6 +45,6 @@ ThemeData buildAppTheme() {
       error: AppColors.danger,
       surface: Color(0xFF0C1214),
     ),
-    textTheme: GoogleFonts.frauncesTextTheme(ThemeData.dark().textTheme),
+    textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
   );
 }

@@ -18,7 +18,7 @@ class UIComponentFactory {
           Text(
             title,
             style: style ??
-                GoogleFonts.fraunces(
+                GoogleFonts.inter(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,

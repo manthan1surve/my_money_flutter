@@ -134,7 +134,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
         onSurface: Colors.white,
       ),
       dialogTheme: const DialogThemeData(backgroundColor: Color(0x661A1A1A)),
-      textTheme: GoogleFonts.frauncesTextTheme(ThemeData.dark().textTheme),
+      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
     );
   }
 
@@ -411,7 +411,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                                   child: AnimatedDefaultTextStyle(
                                     duration: const Duration(milliseconds: 300),
                                     curve: Curves.easeOutCubic,
-                                    style: GoogleFonts.fraunces(
+                                    style: GoogleFonts.inter(
                                       fontSize: 14,
                                       fontWeight: _type == 'expense'
                                           ? FontWeight.w700
@@ -433,7 +433,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                                   child: AnimatedDefaultTextStyle(
                                     duration: const Duration(milliseconds: 300),
                                     curve: Curves.easeOutCubic,
-                                    style: GoogleFonts.fraunces(
+                                    style: GoogleFonts.inter(
                                       fontSize: 14,
                                       fontWeight: _type == 'income'
                                           ? FontWeight.w700
@@ -455,7 +455,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                                   child: AnimatedDefaultTextStyle(
                                     duration: const Duration(milliseconds: 300),
                                     curve: Curves.easeOutCubic,
-                                    style: GoogleFonts.fraunces(
+                                    style: GoogleFonts.inter(
                                       fontSize: 14,
                                       fontWeight: _type == 'transfer'
                                           ? FontWeight.w700

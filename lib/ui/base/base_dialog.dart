@@ -47,7 +47,7 @@ abstract class BaseModalDialog extends StatelessWidget {
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.fraunces(
+              style: GoogleFonts.inter(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -67,7 +67,7 @@ abstract class BaseModalDialog extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: GoogleFonts.fraunces(
+            style: GoogleFonts.inter(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.bold,

@@ -175,7 +175,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
               children: [
                 Text(
                   "Add New Account",
-                  style: GoogleFonts.fraunces(
+                  style: GoogleFonts.inter(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -297,7 +297,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                         child: AnimatedDefaultTextStyle(
                           duration: const Duration(milliseconds: 240),
                           curve: Curves.easeOutCubic,
-                          style: GoogleFonts.fraunces(
+                          style: GoogleFonts.inter(
                             color: !_showLentAndOwed ? Colors.black : Colors.white70,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -318,7 +318,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                             AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 240),
                               curve: Curves.easeOutCubic,
-                              style: GoogleFonts.fraunces(
+                              style: GoogleFonts.inter(
                                 color: _showLentAndOwed ? Colors.black : Colors.white70,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -446,7 +446,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
           children: [
             Text(
               'Track Lent or Borrowed',
-              style: GoogleFonts.fraunces(
+              style: GoogleFonts.inter(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -777,7 +777,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                 alignment: Alignment.center,
                 child: Text(
                   initial,
-                  style: GoogleFonts.fraunces(
+                  style: GoogleFonts.inter(
                     color: statusColor,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -791,7 +791,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                   children: [
                     Text(
                       group.displayName,
-                      style: GoogleFonts.fraunces(
+                      style: GoogleFonts.inter(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -1209,7 +1209,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                     ),
                     child: Text(
                       'Close',
-                      style: GoogleFonts.fraunces(
+                      style: GoogleFonts.inter(
                         color: Colors.white,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -1257,10 +1257,10 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
         controller: controller,
         keyboardType: isNumber ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
         textAlign: TextAlign.center,
-        style: GoogleFonts.fraunces(color: Colors.white),
+        style: GoogleFonts.inter(color: Colors.white),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: GoogleFonts.fraunces(color: Colors.white.withValues(alpha: 0.3)),
+          hintStyle: GoogleFonts.inter(color: Colors.white.withValues(alpha: 0.3)),
           contentPadding: const EdgeInsets.all(15),
           border: InputBorder.none,
         ),
@@ -1288,7 +1288,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Cancel', style: GoogleFonts.fraunces(color: Colors.white70)),
+              child: Text('Cancel', style: GoogleFonts.inter(color: Colors.white70)),
             ),
             TextButton(
               onPressed: () async {
@@ -1318,7 +1318,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                   _showError(e.toString());
                 }
               },
-              child: Text('Save', style: GoogleFonts.fraunces(color: Colors.white)),
+              child: Text('Save', style: GoogleFonts.inter(color: Colors.white)),
             ),
           ],
         );
@@ -1353,7 +1353,7 @@ class _AccountItemWidget extends StatefulWidget {
 
 class _AccountItemWidgetState extends State<_AccountItemWidget>
     with SingleTickerProviderStateMixin {
-  static final TextStyle _nameStyle = GoogleFonts.fraunces(
+  static final TextStyle _nameStyle = GoogleFonts.inter(
     color: Colors.white,
     fontSize: 16,
     fontWeight: FontWeight.bold,
@@ -1363,7 +1363,7 @@ class _AccountItemWidgetState extends State<_AccountItemWidget>
     fontSize: 13,
     fontWeight: FontWeight.w600,
   );
-  static final TextStyle _removeStyle = GoogleFonts.fraunces(
+  static final TextStyle _removeStyle = GoogleFonts.inter(
     color: Colors.white,
     fontWeight: FontWeight.bold,
   );
@@ -1633,10 +1633,10 @@ class _PartialPaymentDialogState extends State<_PartialPaymentDialog> {
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textAlign: TextAlign.center,
-              style: GoogleFonts.fraunces(color: Colors.white),
+              style: GoogleFonts.inter(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Payment amount',
-                hintStyle: GoogleFonts.fraunces(color: Colors.white.withValues(alpha: 0.3)),
+                hintStyle: GoogleFonts.inter(color: Colors.white.withValues(alpha: 0.3)),
                 contentPadding: const EdgeInsets.all(15),
                 border: InputBorder.none,
               ),
@@ -1647,7 +1647,7 @@ class _PartialPaymentDialogState extends State<_PartialPaymentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text('Cancel', style: GoogleFonts.fraunces(color: Colors.white70)),
+          child: Text('Cancel', style: GoogleFonts.inter(color: Colors.white70)),
         ),
         TextButton(
           onPressed: () async {
@@ -1659,7 +1659,7 @@ class _PartialPaymentDialogState extends State<_PartialPaymentDialog> {
             await widget.onSave(val);
             if (context.mounted) Navigator.pop(context);
           },
-          child: Text('Save', style: GoogleFonts.fraunces(color: Colors.white)),
+          child: Text('Save', style: GoogleFonts.inter(color: Colors.white)),
         ),
       ],
     );

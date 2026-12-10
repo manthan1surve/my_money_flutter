@@ -56,7 +56,6 @@ class AppProvider extends ChangeNotifier {
       try {
         await GoogleFonts.pendingFonts([
           GoogleFonts.castoro(),
-          GoogleFonts.fraunces(),
           GoogleFonts.inter(),
         ]).timeout(const Duration(milliseconds: 200), onTimeout: () => []);
       } catch (_) {}
