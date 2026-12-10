@@ -138,3 +138,86 @@ class CurrencyModel {
     };
   }
 }
+
+/// Tracks money lent to someone ('lent' = they owe you) or borrowed from someone ('borrowed' = you owe them).
+class DebtModel {
+  final String id;
+  final String personName;
+  final double amount;
+  final double paidAmount;
+  final String type; // 'lent' or 'borrowed'
+  final String accountId;
+  final String note;
+  final int date;
+  final int? dueDate;
+
+  DebtModel({
+    required this.id,
+    required this.personName,
+    required this.amount,
+    this.paidAmount = 0.0,
+    required this.type,
+    this.accountId = '',
+    this.note = '',
+    required this.date,
+    this.dueDate,
+  });
+
+  double get remainingAmount {
+    final rem = amount - paidAmount;
+    return rem > 0.009 ? rem : 0.0;
+  }
+
+  bool get isSettled => remainingAmount <= 0.0;
+
+  DebtModel copyWith({
+    String? id,
+    String? personName,
+    double? amount,
+    double? paidAmount,
+    String? type,
+    String? accountId,
+    String? note,
+    int? date,
+    int? dueDate,
+  }) {
+    return DebtModel(
+      id: id ?? this.id,
+      personName: personName ?? this.personName,
+      amount: amount ?? this.amount,
+      paidAmount: paidAmount ?? this.paidAmount,
+      type: type ?? this.type,
+      accountId: accountId ?? this.accountId,
+      note: note ?? this.note,
+      date: date ?? this.date,
+      dueDate: dueDate ?? this.dueDate,
+    );
+  }
+
+  factory DebtModel.fromMap(String id, Map<String, dynamic> data) {
+    return DebtModel(
+      id: id,
+      personName: (data['personName'] ?? '').toString(),
+      amount: (data['amount'] ?? 0).toDouble(),
+      paidAmount: (data['paidAmount'] ?? 0).toDouble(),
+      type: data['type'] == 'borrowed' ? 'borrowed' : 'lent',
+      accountId: (data['accountId'] ?? '').toString(),
+      note: (data['note'] ?? '').toString(),
+      date: (data['date'] ?? 0) as int,
+      dueDate: data['dueDate'] as int?,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'personName': personName,
+      'amount': amount,
+      'paidAmount': paidAmount,
+      'type': type,
+      'accountId': accountId,
+      'note': note,
+      'date': date,
+      if (dueDate != null) 'dueDate': dueDate,
+    };
+  }
+}

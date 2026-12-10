@@ -23,7 +23,7 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
         }
 
         val parsed = BankMessageParser.parse(fullBody.toString(), timestampMs) ?: return
-        if (BankMessageParser.isDuplicateAndMark(parsed)) return
+        if (BankMessageParser.isDuplicateAndMark(context, parsed)) return
 
         TransactionNotificationHelper.showTransactionNotification(context.applicationContext, parsed)
     }

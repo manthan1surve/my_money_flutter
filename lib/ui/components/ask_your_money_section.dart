@@ -16,12 +16,14 @@ class _AiQueryComputeInput {
   final String query;
   final List<TransactionModel> transactions;
   final List<CategoryModel> categories;
+  final List<DebtModel> debts;
   final CurrencyModel currency;
 
   const _AiQueryComputeInput({
     required this.query,
     required this.transactions,
     required this.categories,
+    required this.debts,
     required this.currency,
   });
 }
@@ -31,6 +33,7 @@ AiQueryResult _processAiQueryInBackground(_AiQueryComputeInput input) {
     query: input.query,
     transactions: input.transactions,
     categories: input.categories,
+    debts: input.debts,
     currency: input.currency,
   );
 }
@@ -40,6 +43,7 @@ class AskYourMoneySection extends StatefulWidget {
   final List<TransactionModel> transactions;
   final List<CategoryModel> categories;
   final List<Account> accounts;
+  final List<DebtModel> debts;
   final CurrencyModel currency;
 
   const AskYourMoneySection({
@@ -47,6 +51,7 @@ class AskYourMoneySection extends StatefulWidget {
     required this.transactions,
     required this.categories,
     required this.accounts,
+    this.debts = const [],
     required this.currency,
   });
 
@@ -89,6 +94,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
     final cacheKey =
         '${identityHashCode(widget.transactions)}_${widget.transactions.length}_'
         '${identityHashCode(widget.categories)}_${widget.categories.length}_'
+        '${identityHashCode(widget.debts)}_${widget.debts.length}_'
         '${widget.currency.code}_${text.toLowerCase()}';
     final cached = _queryCache.remove(cacheKey);
     if (cached != null) {
@@ -116,6 +122,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
         query: text,
         transactions: widget.transactions,
         categories: widget.categories,
+        debts: widget.debts,
         currency: widget.currency,
       );
 

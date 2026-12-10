@@ -14,6 +14,7 @@ class LocalStore {
   static const _keyAccounts = 'ls_accounts';
   static const _keyTransactions = 'ls_transactions'; // Legacy key for migration
   static const _keyCategories = 'ls_categories';
+  static const _keyDebts = 'ls_debts';
   static const _keyLastSynced = 'ls_last_synced';
   static const _keyPendingSync = 'ls_pending_sync';
   static const _keyPendingDeltas = 'ls_pending_deltas';
@@ -153,6 +154,35 @@ class LocalStore {
     }
   }
 
+  // ── Debts (Lent & Borrowed) ──────────────────────────────────────────────
+
+  static Future<void> saveDebts(List<DebtModel> debts) async {
+    try {
+      final prefs = await _getPrefs();
+      final encoded = json.encode(
+        debts.map((d) => {'id': d.id, ...d.toMap()}).toList(),
+      );
+      await prefs.setString(_keyDebts, encoded);
+    } catch (e) {
+      debugPrint('[LocalStore] saveDebts error: $e');
+    }
+  }
+
+  static Future<List<DebtModel>> loadDebts() async {
+    try {
+      final prefs = await _getPrefs();
+      final raw = prefs.getString(_keyDebts);
+      if (raw == null) return [];
+      final List<dynamic> list = json.decode(raw);
+      return list
+          .map((m) => DebtModel.fromMap(m['id'] as String, Map<String, dynamic>.from(m)))
+          .toList();
+    } catch (e) {
+      debugPrint('[LocalStore] loadDebts error: $e');
+      return [];
+    }
+  }
+
   // ── Sync metadata & Offline Delta Queue ──────────────────────────────────
 
   static Future<DateTime?> getLastSyncedAt() async {
@@ -222,6 +252,7 @@ class LocalStore {
       await prefs.remove(_keyAccounts);
       await prefs.remove(_keyTransactions);
       await prefs.remove(_keyCategories);
+      await prefs.remove(_keyDebts);
       await prefs.remove(_keyLastSynced);
       await prefs.remove(_keyPendingSync);
       await prefs.remove(_keyPendingDeltas);

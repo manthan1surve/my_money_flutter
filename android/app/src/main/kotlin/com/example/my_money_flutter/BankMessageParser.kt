@@ -1,5 +1,6 @@
 package com.example.my_money_flutter
 
+import android.content.Context
 import java.util.Locale
 import java.util.regex.Pattern
 
@@ -70,7 +71,10 @@ object BankMessageParser {
         RegexOption.IGNORE_CASE
     )
 
-    private const val DEDUP_WINDOW_MS = 30_000L
+    private const val DEDUP_WINDOW_MS = 120_000L
+    private const val BURST_DEDUP_WINDOW_MS = 15_000L
+    private const val DEDUP_PREFS_NAME = "ducat_bank_dedup_prefs"
+    private const val KEY_RECENT_ENTRIES = "recent_entries"
     private val recentMessages = object : LinkedHashMap<String, Long>(32, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean {
             return size > 50
@@ -110,14 +114,53 @@ object BankMessageParser {
     }
 
     @Synchronized
-    fun isDuplicateAndMark(parsed: ParsedBankMessage): Boolean {
+    fun isDuplicateAndMark(context: Context, parsed: ParsedBankMessage): Boolean {
         val now = System.currentTimeMillis()
-        val key = "${parsed.kind}|${String.format(Locale.US, "%.2f", parsed.amount)}|${parsed.accountHint}"
-        val previous = recentMessages[key]
+        // Normalize "sent" and "debit" to "out" so an SMS ("debited") and a UPI/app alert ("sent")
+        // for the same transaction deduplicate properly even if accountHint is omitted in one of them.
+        val direction = if (parsed.kind == "received") "in" else "out"
+        val formattedAmt = String.format(Locale.US, "%.2f", parsed.amount)
+        val baseKey = "$direction|$formattedAmt"
+        val burstKey = "amt|$formattedAmt"
+
+        val prefs = context.applicationContext.getSharedPreferences(DEDUP_PREFS_NAME, Context.MODE_PRIVATE)
+        if (recentMessages.isEmpty()) {
+            val saved = prefs.getString(KEY_RECENT_ENTRIES, null)
+            if (!saved.isNullOrEmpty()) {
+                for (entry in saved.split(";")) {
+                    val parts = entry.split("=")
+                    if (parts.size == 2) {
+                        val ts = parts[1].toLongOrNull()
+                        if (ts != null && (now - ts) < DEDUP_WINDOW_MS) {
+                            recentMessages[parts[0]] = ts
+                        }
+                    }
+                }
+            }
+        }
+
+        // Prune expired entries
+        val iter = recentMessages.entries.iterator()
+        while (iter.hasNext()) {
+            if ((now - iter.next().value) >= DEDUP_WINDOW_MS) {
+                iter.remove()
+            }
+        }
+
+        val prevBurst = recentMessages[burstKey]
+        if (prevBurst != null && (now - prevBurst) < BURST_DEDUP_WINDOW_MS) {
+            return true
+        }
+
+        val previous = recentMessages[baseKey]
         if (previous != null && (now - previous) < DEDUP_WINDOW_MS) {
             return true
         }
-        recentMessages[key] = now
+
+        recentMessages[burstKey] = now
+        recentMessages[baseKey] = now
+        val serialized = recentMessages.entries.joinToString(";") { "${it.key}=${it.value}" }
+        prefs.edit().putString(KEY_RECENT_ENTRIES, serialized).apply()
         return false
     }
 

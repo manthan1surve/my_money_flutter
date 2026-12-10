@@ -183,4 +183,26 @@ void main() {
       expect(map['name'], 'Euro');
     });
   });
+
+  group('DebtModel Tests', () {
+    test('DebtModel.fromMap and remainingAmount / isSettled calculations', () {
+      final debt = DebtModel.fromMap('d-1', {
+        'personName': 'Amit',
+        'amount': 1200.0,
+        'paidAmount': 450.0,
+        'type': 'lent',
+        'note': 'Trip booking',
+        'date': 1700000000000,
+      });
+
+      expect(debt.id, 'd-1');
+      expect(debt.personName, 'Amit');
+      expect(debt.remainingAmount, 750.0);
+      expect(debt.isSettled, isFalse);
+
+      final settled = debt.copyWith(paidAmount: 1200.0);
+      expect(settled.remainingAmount, 0.0);
+      expect(settled.isSettled, isTrue);
+    });
+  });
 }

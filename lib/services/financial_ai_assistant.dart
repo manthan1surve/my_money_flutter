@@ -129,6 +129,8 @@ class FinancialAiAssistant {
   }
 
   static final List<String> suggestedQuestions = [
+    "Who owes me money?",
+    "How much do I owe?",
     "Monthly expenses",
     "Which category increased?",
     "Food every month",
@@ -147,6 +149,7 @@ class FinancialAiAssistant {
     required List<TransactionModel> transactions,
     required List<CategoryModel> categories,
     required CurrencyModel currency,
+    List<DebtModel> debts = const [],
     DateTime? referenceDate,
   }) {
     final cleanQuery = query.trim().toLowerCase();
@@ -158,6 +161,11 @@ class FinancialAiAssistant {
     }
 
     final now = referenceDate ?? DateTime.now();
+
+    // 0. Lent & Borrowed / Debt Queries ("who owes me", "how much do I owe", "Rahul owe")
+    if (_isDebtQuery(cleanQuery, debts)) {
+      return _handleDebtQuery(cleanQuery, debts, currency);
+    }
 
     // 1. Month-End Projection (most specific future intent — checked first)
     if (_isMonthEndProjectionQuery(cleanQuery)) {
@@ -228,6 +236,179 @@ class FinancialAiAssistant {
   // ──────────────────────────────────────────────────────────────────────────
   // Intent Classification Helpers
   // ──────────────────────────────────────────────────────────────────────────
+
+  static bool _isDebtQuery(String q, List<DebtModel> debts) {
+    const debtWords = [
+      'owe',
+      'owes',
+      'owed',
+      'lend',
+      'lended',
+      'lent',
+      'borrow',
+      'borrowed',
+      'iou',
+      'debt',
+      'debts',
+      'repay',
+      'settle',
+    ];
+    if (debtWords.any((w) => _wordBoundaryRegex(w).hasMatch(q))) {
+      return true;
+    }
+    for (final d in debts) {
+      final name = d.personName.trim().toLowerCase();
+      if (name.length >= 2 && _wordBoundaryRegex(name).hasMatch(q)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static AiQueryResult _handleDebtQuery(
+    String query,
+    List<DebtModel> debts,
+    CurrencyModel currency,
+  ) {
+    final sym = currency.symbol;
+    final openDebts = debts.where((d) => !d.isSettled).toList();
+
+    // Check if query names a specific person
+    String? matchedPersonDisplay;
+    String? matchedPersonKey;
+    for (final d in debts) {
+      final name = d.personName.trim();
+      if (name.isEmpty) continue;
+      if (_wordBoundaryRegex(name.toLowerCase()).hasMatch(query)) {
+        matchedPersonDisplay = name;
+        matchedPersonKey = name.toLowerCase();
+        break;
+      }
+    }
+
+    if (matchedPersonKey != null) {
+      final personDebts = openDebts
+          .where((d) => d.personName.trim().toLowerCase() == matchedPersonKey)
+          .toList();
+      double lent = 0.0;
+      double borrowed = 0.0;
+      for (final d in personDebts) {
+        if (d.type == 'lent') {
+          lent += d.remainingAmount;
+        } else {
+          borrowed += d.remainingAmount;
+        }
+      }
+      final net = lent - borrowed;
+      final isOwedToUser = net > 0;
+      final isUserOwes = net < 0;
+
+      final insights = <String>[
+        if (lent > 0) 'You lent: $sym${lent.formatIndianCurrency()}',
+        if (borrowed > 0) 'You borrowed: $sym${borrowed.formatIndianCurrency()}',
+        for (final d in personDebts.take(5))
+          '${d.type == 'lent' ? 'Lent' : 'Borrowed'} $sym${d.remainingAmount.formatIndianCurrency()}${d.note.isNotEmpty ? ' (${d.note})' : ''}',
+        if (personDebts.isEmpty) 'All records with $matchedPersonDisplay are settled.',
+      ];
+
+      return AiQueryResult(
+        query: query,
+        title: isOwedToUser
+            ? '$matchedPersonDisplay owes you'
+            : (isUserOwes ? 'You owe $matchedPersonDisplay' : '$matchedPersonDisplay (Settled)'),
+        heroValue: '$sym${net.abs().formatIndianCurrency()}',
+        heroSubtitle: '${personDebts.length} active record${personDebts.length == 1 ? '' : 's'}',
+        heroColor: isOwedToUser
+            ? const Color(0xFF00FE06)
+            : (isUserOwes ? const Color(0xFFFE0000) : Colors.white70),
+        periodLabel: 'Lent & Owed Balance',
+        insights: insights,
+      );
+    }
+
+    // Group open debts by person
+    final Map<String, ({String name, double lent, double borrowed})> byPerson = {};
+    double totalLent = 0.0;
+    double totalBorrowed = 0.0;
+
+    for (final d in openDebts) {
+      final key = d.personName.trim().toLowerCase();
+      if (key.isEmpty) continue;
+      final cur = byPerson[key] ?? (name: d.personName.trim(), lent: 0.0, borrowed: 0.0);
+      if (d.type == 'lent') {
+        totalLent += d.remainingAmount;
+        byPerson[key] = (name: cur.name, lent: cur.lent + d.remainingAmount, borrowed: cur.borrowed);
+      } else {
+        totalBorrowed += d.remainingAmount;
+        byPerson[key] = (name: cur.name, lent: cur.lent, borrowed: cur.borrowed + d.remainingAmount);
+      }
+    }
+
+    final asksLent = _wordBoundaryRegex('owes').hasMatch(query) ||
+        _wordBoundaryRegex('lend').hasMatch(query) ||
+        _wordBoundaryRegex('lended').hasMatch(query) ||
+        _wordBoundaryRegex('lent').hasMatch(query);
+    final asksBorrowed = _wordBoundaryRegex('owe').hasMatch(query) ||
+        _wordBoundaryRegex('borrow').hasMatch(query) ||
+        _wordBoundaryRegex('borrowed').hasMatch(query);
+
+    final peopleList = byPerson.values.toList()
+      ..sort((a, b) => (b.lent - b.borrowed).abs().compareTo((a.lent - a.borrowed).abs()));
+
+    if (asksLent && !asksBorrowed) {
+      final lenders = peopleList.where((p) => p.lent - p.borrowed > 0).toList();
+      return AiQueryResult(
+        query: query,
+        title: 'Money Others Owe You',
+        heroValue: '$sym${totalLent.formatIndianCurrency()}',
+        heroSubtitle: '${lenders.length} person${lenders.length == 1 ? '' : 's'}',
+        heroColor: totalLent > 0 ? const Color(0xFF00FE06) : Colors.white70,
+        periodLabel: 'Active Lent Records',
+        insights: lenders.isEmpty
+            ? const ['Nobody currently owes you money.']
+            : lenders
+                .map((p) => '${p.name} owes you $sym${(p.lent - p.borrowed).formatIndianCurrency()}')
+                .toList(),
+      );
+    }
+
+    if (asksBorrowed && !asksLent) {
+      final owedTo = peopleList.where((p) => p.borrowed - p.lent > 0).toList();
+      return AiQueryResult(
+        query: query,
+        title: 'Money You Owe Others',
+        heroValue: '$sym${totalBorrowed.formatIndianCurrency()}',
+        heroSubtitle: '${owedTo.length} person${owedTo.length == 1 ? '' : 's'}',
+        heroColor: totalBorrowed > 0 ? const Color(0xFFFE0000) : Colors.white70,
+        periodLabel: 'Active Borrowed Records',
+        insights: owedTo.isEmpty
+            ? const ['You do not owe anyone money right now.']
+            : owedTo
+                .map((p) => 'You owe ${p.name} $sym${(p.borrowed - p.lent).formatIndianCurrency()}')
+                .toList(),
+      );
+    }
+
+    final net = totalLent - totalBorrowed;
+    return AiQueryResult(
+      query: query,
+      title: net >= 0 ? 'Net Lent & Owed (To Receive)' : 'Net Lent & Owed (You Owe)',
+      heroValue: '${net < 0 ? '-' : ''}$sym${net.abs().formatIndianCurrency()}',
+      heroSubtitle: 'Lent: $sym${totalLent.formatIndianCurrency()} · Owed: $sym${totalBorrowed.formatIndianCurrency()}',
+      heroColor: net > 0
+          ? const Color(0xFF00FE06)
+          : (net < 0 ? const Color(0xFFFE0000) : Colors.white70),
+      periodLabel: '${peopleList.length} active person${peopleList.length == 1 ? '' : 's'}',
+      insights: peopleList.isEmpty
+          ? const ['All lent and borrowed balances are settled.']
+          : peopleList.map((p) {
+              final pNet = p.lent - p.borrowed;
+              if (pNet > 0) return '${p.name} owes you $sym${pNet.formatIndianCurrency()}';
+              if (pNet < 0) return 'You owe ${p.name} $sym${pNet.abs().formatIndianCurrency()}';
+              return '${p.name}: balanced';
+            }).toList(),
+    );
+  }
 
   static bool _isPredictionQuery(String q) {
     // Guard: "every month"/"each month" queries are historical, not forecasts.

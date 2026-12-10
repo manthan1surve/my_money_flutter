@@ -23,6 +23,7 @@ class AppProvider extends ChangeNotifier {
   List<Account> accounts = [];
   List<TransactionModel> transactions = [];
   List<CategoryModel> categories = [];
+  List<DebtModel> debts = [];
   bool loading = true;
   bool hasSeenOnboarding = false;
   CurrencyModel currency = CurrencyModel(code: 'USD', symbol: '\$', name: 'United States Dollar');
@@ -208,19 +209,23 @@ class AppProvider extends ChangeNotifier {
       LocalStore.loadAccounts(),
       LocalStore.loadTransactions(),
       LocalStore.loadCategories(),
+      LocalStore.loadDebts(),
     ]);
     final localAccounts = results[0] as List<Account>;
     final localTransactions = results[1] as List<TransactionModel>;
     final localCategories = results[2] as List<CategoryModel>;
+    final localDebts = results[3] as List<DebtModel>;
     
     final hasCachedData = localAccounts.isNotEmpty ||
         localTransactions.isNotEmpty ||
-        localCategories.isNotEmpty;
+        localCategories.isNotEmpty ||
+        localDebts.isNotEmpty;
 
     if (hasCachedData) {
       accounts = localAccounts;
       transactions = localTransactions;
       categories = localCategories;
+      debts = localDebts;
       _sortAccounts();
       loading = false;
       notifyListeners();
@@ -249,6 +254,7 @@ class AppProvider extends ChangeNotifier {
       final accountsRef = _db.collection('users').doc(uid).collection('accounts');
       final transRef = _db.collection('users').doc(uid).collection('transactions');
       final categoriesRef = _db.collection('users').doc(uid).collection('categories');
+      final debtsRef = _db.collection('users').doc(uid).collection('debts');
 
       // Pull user currency preference.
       final userDoc = await _db.collection('users').doc(uid).get().timeout(const Duration(seconds: 15));
@@ -267,13 +273,17 @@ class AppProvider extends ChangeNotifier {
       final results = await Future.wait([
         transRef.orderBy('date', descending: true).limit(2000).get(),
         categoriesRef.get(),
+        debtsRef.get(),
       ]).timeout(const Duration(seconds: 15));
       final transSnap = results[0];
       final catSnap   = results[1];
+      final debtsSnap = results[2];
 
       accounts     = accountsSnap.docs.map((d) => Account.fromMap(d.id, d.data())).toList();
       transactions = transSnap.docs.map((d) => TransactionModel.fromMap(d.id, d.data())).toList();
       categories   = catSnap.docs.map((d) => CategoryModel.fromMap(d.id, d.data())).toList();
+      debts        = debtsSnap.docs.map((d) => DebtModel.fromMap(d.id, d.data())).toList()
+        ..sort((a, b) => b.date.compareTo(a.date));
 
       _sortAccounts();
       loading = false;
@@ -441,6 +451,7 @@ class AppProvider extends ChangeNotifier {
       final accountsRef   = _db.collection('users').doc(uid).collection('accounts');
       final transRef      = _db.collection('users').doc(uid).collection('transactions');
       final categoriesRef = _db.collection('users').doc(uid).collection('categories');
+      final debtsRef      = _db.collection('users').doc(uid).collection('debts');
 
       WriteBatch batch = _db.batch();
       int ops = 0;
@@ -459,6 +470,10 @@ class AppProvider extends ChangeNotifier {
       }
       for (final c in categories) {
         batch.set(categoriesRef.doc(c.id), c.toMap());
+        if (++ops >= 450) await flush();
+      }
+      for (final d in debts) {
+        batch.set(debtsRef.doc(d.id), d.toMap());
         if (++ops >= 450) await flush();
       }
       await flush();
@@ -489,6 +504,7 @@ class AppProvider extends ChangeNotifier {
       LocalStore.saveAccounts(accounts),
       LocalStore.saveTransactions(transactions),
       LocalStore.saveCategories(categories),
+      LocalStore.saveDebts(debts),
     ]);
   }
 
@@ -660,6 +676,127 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
     await LocalStore.saveCategories(categories);
     _enqueueDelta('categories', id, 'delete', null);
+    _scheduleSyncToCloud();
+  }
+
+  // ── Lent & Borrowed (IOU) CRUD ───────────────────────────────────────────
+
+  Future<void> addDebt({
+    required String personName,
+    required double amount,
+    required String type, // 'lent' or 'borrowed'
+    String accountId = '',
+    String note = '',
+    int? dueDate,
+    bool adjustAccountBalance = false,
+  }) async {
+    if (user == null) return;
+    final cleanName = personName.trim();
+    if (cleanName.isEmpty || amount <= 0) return;
+
+    final localId = _db.collection('_').doc().id;
+    final debt = DebtModel(
+      id: localId,
+      personName: cleanName,
+      amount: amount,
+      paidAmount: 0.0,
+      type: type == 'borrowed' ? 'borrowed' : 'lent',
+      accountId: adjustAccountBalance ? accountId : '',
+      note: note.trim(),
+      date: DateTime.now().millisecondsSinceEpoch,
+      dueDate: dueDate,
+    );
+
+    debts = [debt, ...debts];
+    _enqueueDelta('debts', debt.id, 'set', debt.toMap());
+
+    if (adjustAccountBalance && accountId.isNotEmpty) {
+      // Lending reduces your account balance; borrowing increases it.
+      final delta = debt.type == 'lent' ? -amount : amount;
+      accounts = accounts.map((a) {
+        if (a.id == accountId) {
+          final updated = Account(
+            id: a.id,
+            name: a.name,
+            balance: a.balance + delta,
+            createdAt: a.createdAt,
+            position: a.position,
+          );
+          _enqueueDelta('accounts', updated.id, 'set', updated.toMap());
+          return updated;
+        }
+        return a;
+      }).toList();
+    }
+
+    notifyListeners();
+    await Future.wait([
+      LocalStore.saveDebts(debts),
+      if (adjustAccountBalance && accountId.isNotEmpty) LocalStore.saveAccounts(accounts),
+    ]);
+    _scheduleSyncToCloud();
+  }
+
+  Future<void> recordDebtPayment(
+    String debtId,
+    double paymentAmount, {
+    String? accountId,
+    bool adjustAccountBalance = false,
+  }) async {
+    if (user == null || paymentAmount <= 0) return;
+    DebtModel? target;
+    for (final d in debts) {
+      if (d.id == debtId) {
+        target = d;
+        break;
+      }
+    }
+    if (target == null || target.isSettled) return;
+
+    final applied = paymentAmount > target.remainingAmount
+        ? target.remainingAmount
+        : paymentAmount;
+    final updated = target.copyWith(paidAmount: target.paidAmount + applied);
+
+    debts = debts.map((d) => d.id == debtId ? updated : d).toList();
+    _enqueueDelta('debts', updated.id, 'set', updated.toMap());
+
+    final targetAccId = (accountId != null && accountId.isNotEmpty)
+        ? accountId
+        : target.accountId;
+    if (adjustAccountBalance && targetAccId.isNotEmpty) {
+      // Receiving back a 'lent' debt increases balance; repaying a 'borrowed' debt reduces it.
+      final delta = updated.type == 'lent' ? applied : -applied;
+      accounts = accounts.map((a) {
+        if (a.id == targetAccId) {
+          final accUpdated = Account(
+            id: a.id,
+            name: a.name,
+            balance: a.balance + delta,
+            createdAt: a.createdAt,
+            position: a.position,
+          );
+          _enqueueDelta('accounts', accUpdated.id, 'set', accUpdated.toMap());
+          return accUpdated;
+        }
+        return a;
+      }).toList();
+    }
+
+    notifyListeners();
+    await Future.wait([
+      LocalStore.saveDebts(debts),
+      if (adjustAccountBalance && targetAccId.isNotEmpty) LocalStore.saveAccounts(accounts),
+    ]);
+    _scheduleSyncToCloud();
+  }
+
+  Future<void> deleteDebt(String debtId) async {
+    if (user == null) return;
+    debts = debts.where((d) => d.id != debtId).toList();
+    _enqueueDelta('debts', debtId, 'delete', null);
+    notifyListeners();
+    await LocalStore.saveDebts(debts);
     _scheduleSyncToCloud();
   }
 
@@ -1123,6 +1260,7 @@ class AppProvider extends ChangeNotifier {
       final accountsRef = _db.collection('users').doc(user!.uid).collection('accounts');
       final transRef = _db.collection('users').doc(user!.uid).collection('transactions');
       final categoriesRef = _db.collection('users').doc(user!.uid).collection('categories');
+      final debtsRef = _db.collection('users').doc(user!.uid).collection('debts');
 
       WriteBatch delBatch = _db.batch();
       int delCount = 0;
@@ -1142,6 +1280,7 @@ class AppProvider extends ChangeNotifier {
       await addToDelBatch((await accountsRef.get()).docs);
       await addToDelBatch((await transRef.get()).docs);
       await addToDelBatch((await categoriesRef.get()).docs);
+      await addToDelBatch((await debtsRef.get()).docs);
       if (delCount > 0) await delBatch.commit();
 
       // Clear local storage as well
@@ -1149,6 +1288,7 @@ class AppProvider extends ChangeNotifier {
       accounts = [];
       transactions = [];
       categories = [];
+      debts = [];
     } catch (e) {
       debugPrint("Error clearing data: $e");
     } finally {
@@ -1174,6 +1314,7 @@ class AppProvider extends ChangeNotifier {
       }
     } finally {
       loading = false;
+      debts = [];
       // Clear local cache so the next user starts fresh.
       await LocalStore.clearAll();
       try {

@@ -26,5 +26,28 @@ void main() {
       expect(loadedCategories.length, 1);
       expect(loadedCategories.first.name, 'Food');
     });
+
+    test('Saves and loads debts', () async {
+      SharedPreferences.setMockInitialValues({});
+      final debts = [
+        DebtModel(
+          id: 'd1',
+          personName: 'Rahul',
+          amount: 1000.0,
+          paidAmount: 400.0,
+          type: 'lent',
+          note: 'Dinner split',
+          date: 1700000000000,
+        ),
+      ];
+
+      await LocalStore.saveDebts(debts);
+      final loadedDebts = await LocalStore.loadDebts();
+
+      expect(loadedDebts.length, 1);
+      expect(loadedDebts.first.personName, 'Rahul');
+      expect(loadedDebts.first.remainingAmount, 600.0);
+      expect(loadedDebts.first.isSettled, isFalse);
+    });
   });
 }

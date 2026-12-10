@@ -27,7 +27,7 @@ class BankNotificationListenerService : NotificationListenerService() {
         if (combined.isEmpty()) return
 
         val parsed = BankMessageParser.parse(combined, sbn.postTime) ?: return
-        if (BankMessageParser.isDuplicateAndMark(parsed)) return
+        if (BankMessageParser.isDuplicateAndMark(applicationContext, parsed)) return
 
         TransactionNotificationHelper.showTransactionNotification(applicationContext, parsed)
     }

@@ -118,14 +118,36 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
   int _computeSeq = 0;
   List<Account>? _cachedAccounts;
   int _cachedAccountsLength = -1;
+  List<DebtModel>? _cachedDebts;
+  int _cachedDebtsLength = -1;
+  double _cachedToReceive = 0.0;
+  double _cachedYouOwe = 0.0;
   double _cachedNetWorth = 0.0;
 
-  double _getTotalNetWorth(List<Account> accounts) {
+  double _getTotalNetWorth(List<Account> accounts, List<DebtModel> debts) {
     if (!identical(_cachedAccounts, accounts) ||
-        _cachedAccountsLength != accounts.length) {
+        _cachedAccountsLength != accounts.length ||
+        !identical(_cachedDebts, debts) ||
+        _cachedDebtsLength != debts.length) {
       _cachedAccounts = accounts;
       _cachedAccountsLength = accounts.length;
-      _cachedNetWorth = accounts.fold<double>(0.0, (sum, a) => sum + a.balance);
+      _cachedDebts = debts;
+      _cachedDebtsLength = debts.length;
+
+      final accountSum = accounts.fold<double>(0.0, (sum, a) => sum + a.balance);
+      double toReceive = 0.0;
+      double youOwe = 0.0;
+      for (final d in debts) {
+        if (d.isSettled) continue;
+        if (d.type == 'lent') {
+          toReceive += d.remainingAmount;
+        } else {
+          youOwe += d.remainingAmount;
+        }
+      }
+      _cachedToReceive = toReceive;
+      _cachedYouOwe = youOwe;
+      _cachedNetWorth = accountSum + toReceive - youOwe;
     }
     return _cachedNetWorth;
   }
@@ -449,6 +471,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
     final transactions = context.select((AppProvider p) => p.transactions);
     final categories = context.select((AppProvider p) => p.categories);
     final accounts = context.select((AppProvider p) => p.accounts);
+    final debts = context.select((AppProvider p) => p.debts);
 
     if (widget.isActive) {
       final shouldDelay = _justBecameActive;
@@ -457,7 +480,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
     }
 
     final monthlyBalance = _mIncome - _mExpense;
-    final totalNetWorth = _getTotalNetWorth(accounts);
+    final totalNetWorth = _getTotalNetWorth(accounts, debts);
 
     return CustomScrollView(
       physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
@@ -501,6 +524,8 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
               _buildNetWorthPill(
                 totalNetWorth: totalNetWorth,
                 accountCount: accounts.length,
+                toReceive: _cachedToReceive,
+                youOwe: _cachedYouOwe,
                 currencySymbol: currency.symbol,
               ),
               const SizedBox(height: 12),
@@ -509,6 +534,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                 transactions: transactions,
                 categories: categories,
                 accounts: accounts,
+                debts: debts,
                 currency: currency,
               ),
 
@@ -1158,6 +1184,8 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
   Widget _buildNetWorthPill({
     required double totalNetWorth,
     required int accountCount,
+    required double toReceive,
+    required double youOwe,
     required String currencySymbol,
   }) {
     final isNegative = totalNetWorth < 0;
@@ -1169,6 +1197,12 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
         : (totalNetWorth > 0 ? const Color(0xFF00A804) : Colors.black87);
     final formattedValue =
         '${isNegative ? '-' : ''}$currencySymbol${totalNetWorth.abs().formatIndianCurrency()}';
+
+    final subtitleParts = <String>[
+      '$accountCount account${accountCount == 1 ? '' : 's'}',
+      if (toReceive > 0) '+$currencySymbol${toReceive.formatIndianCurrency()} owed to you',
+      if (youOwe > 0) '-$currencySymbol${youOwe.formatIndianCurrency()} you owe',
+    ];
 
     return _SolidCard(
       margin: EdgeInsets.zero,
@@ -1205,11 +1239,13 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                   ),
                 ),
                 Text(
-                  '$accountCount account${accountCount == 1 ? '' : 's'}',
+                  subtitleParts.join(' · '),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.45),
                     fontSize: 11,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

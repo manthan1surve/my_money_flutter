@@ -790,5 +790,63 @@ void main() {
       expect(res.heroValue, contains('200'));
       expect(res.monthlySeries.length, 2);
     });
+
+    test('38. Debt queries: who owes me, how much do I owe, and person lookup', () {
+      final sampleDebts = [
+        DebtModel(
+          id: 'd1',
+          personName: 'Rahul',
+          amount: 1000.0,
+          paidAmount: 400.0,
+          type: 'lent',
+          note: 'Concert ticket',
+          date: DateTime(2026, 9, 10).millisecondsSinceEpoch,
+        ),
+        DebtModel(
+          id: 'd2',
+          personName: 'Priya',
+          amount: 500.0,
+          paidAmount: 0.0,
+          type: 'borrowed',
+          note: 'Cab fare',
+          date: DateTime(2026, 9, 12).millisecondsSinceEpoch,
+        ),
+      ];
+
+      final owesMe = FinancialAiAssistant.processQuery(
+        query: 'Who owes me money?',
+        transactions: transactions,
+        categories: categories,
+        currency: currency,
+        debts: sampleDebts,
+        referenceDate: fixedNow,
+      );
+      expect(owesMe.heroValue, contains('600'));
+      expect(owesMe.heroColor, const Color(0xFF00FE06));
+      expect(owesMe.insights.any((i) => i.contains('Rahul') && i.contains('600')), isTrue);
+
+      final iOwe = FinancialAiAssistant.processQuery(
+        query: 'How much do I owe?',
+        transactions: transactions,
+        categories: categories,
+        currency: currency,
+        debts: sampleDebts,
+        referenceDate: fixedNow,
+      );
+      expect(iOwe.heroValue, contains('500'));
+      expect(iOwe.heroColor, const Color(0xFFFE0000));
+      expect(iOwe.insights.any((i) => i.contains('Priya') && i.contains('500')), isTrue);
+
+      final rahulRes = FinancialAiAssistant.processQuery(
+        query: 'How much does Rahul owe me?',
+        transactions: transactions,
+        categories: categories,
+        currency: currency,
+        debts: sampleDebts,
+        referenceDate: fixedNow,
+      );
+      expect(rahulRes.title, 'Rahul owes you');
+      expect(rahulRes.heroValue, contains('600'));
+    });
   });
 }
