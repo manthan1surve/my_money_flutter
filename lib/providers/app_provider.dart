@@ -508,13 +508,6 @@ class AppProvider extends ChangeNotifier {
     ]);
   }
 
-  Future<void> _saveTransactionsAndAccounts() async {
-    await Future.wait([
-      LocalStore.saveAccounts(accounts),
-      LocalStore.saveTransactions(transactions),
-    ]);
-  }
-
   Future<void> updateAccountsOrder(List<Account> reorderedList) async {
     if (user == null) return;
     // Update in-memory immediately.
@@ -525,7 +518,7 @@ class AppProvider extends ChangeNotifier {
       _enqueueDelta('accounts', a.id, 'set', accounts[i].toMap());
     }
     notifyListeners();
-    await LocalStore.saveAccounts(accounts);
+    await LocalStore.upsertAccounts(accounts);
     _scheduleSyncToCloud();
   }
 
@@ -567,12 +560,16 @@ class AppProvider extends ChangeNotifier {
     _applyTransactionToAccounts(tx);
     notifyListeners();
     // Persist locally, then sync delta to cloud.
-    await _saveTransactionsAndAccounts();
+    final changedAccounts = accounts
+        .where((a) => a.id == tx.accountId || (tx.type == 'transfer' && a.id == tx.toAccountId))
+        .toList();
+    await Future.wait([
+      LocalStore.upsertTransaction(tx),
+      if (changedAccounts.isNotEmpty) LocalStore.upsertAccounts(changedAccounts),
+    ]);
     _enqueueDelta('transactions', tx.id, 'set', tx.toMap());
-    for (final a in accounts) {
-      if (a.id == tx.accountId || (tx.type == 'transfer' && a.id == tx.toAccountId)) {
-        _enqueueDelta('accounts', a.id, 'set', a.toMap());
-      }
+    for (final a in changedAccounts) {
+      _enqueueDelta('accounts', a.id, 'set', a.toMap());
     }
     _scheduleSyncToCloud();
   }
@@ -584,12 +581,18 @@ class AppProvider extends ChangeNotifier {
     _applyTransactionToAccounts(transaction, reverse: true);
     notifyListeners();
     // Persist locally, then sync delta to cloud.
-    await _saveTransactionsAndAccounts();
+    final changedAccounts = accounts
+        .where((a) =>
+            a.id == transaction.accountId ||
+            (transaction.type == 'transfer' && a.id == transaction.toAccountId))
+        .toList();
+    await Future.wait([
+      LocalStore.deleteTransaction(transaction.id),
+      if (changedAccounts.isNotEmpty) LocalStore.upsertAccounts(changedAccounts),
+    ]);
     _enqueueDelta('transactions', transaction.id, 'delete', null);
-    for (final a in accounts) {
-      if (a.id == transaction.accountId || (transaction.type == 'transfer' && a.id == transaction.toAccountId)) {
-        _enqueueDelta('accounts', a.id, 'set', a.toMap());
-      }
+    for (final a in changedAccounts) {
+      _enqueueDelta('accounts', a.id, 'set', a.toMap());
     }
     _scheduleSyncToCloud();
   }
@@ -602,14 +605,20 @@ class AppProvider extends ChangeNotifier {
     transactions = transactions.map((t) => t.id == oldTx.id ? newTx : t).toList();
     notifyListeners();
     // Persist locally, then sync delta to cloud.
-    await _saveTransactionsAndAccounts();
+    final changedAccounts = accounts
+        .where((a) =>
+            a.id == newTx.accountId ||
+            a.id == oldTx.accountId ||
+            (newTx.type == 'transfer' && a.id == newTx.toAccountId) ||
+            (oldTx.type == 'transfer' && a.id == oldTx.toAccountId))
+        .toList();
+    await Future.wait([
+      LocalStore.upsertTransaction(newTx),
+      if (changedAccounts.isNotEmpty) LocalStore.upsertAccounts(changedAccounts),
+    ]);
     _enqueueDelta('transactions', newTx.id, 'set', newTx.toMap());
-    for (final a in accounts) {
-      if (a.id == newTx.accountId || a.id == oldTx.accountId ||
-          (newTx.type == 'transfer' && a.id == newTx.toAccountId) ||
-          (oldTx.type == 'transfer' && a.id == oldTx.toAccountId)) {
-        _enqueueDelta('accounts', a.id, 'set', a.toMap());
-      }
+    for (final a in changedAccounts) {
+      _enqueueDelta('accounts', a.id, 'set', a.toMap());
     }
     _scheduleSyncToCloud();
   }
@@ -621,7 +630,7 @@ class AppProvider extends ChangeNotifier {
     final acc = Account(id: id, name: name, balance: balance, createdAt: now, position: accounts.length);
     accounts = [...accounts, acc];
     notifyListeners();
-    await LocalStore.saveAccounts(accounts);
+    await LocalStore.upsertAccount(acc);
     _enqueueDelta('accounts', acc.id, 'set', acc.toMap());
     _scheduleSyncToCloud();
   }
@@ -632,8 +641,8 @@ class AppProvider extends ChangeNotifier {
         ? Account(id: a.id, name: name, balance: balance, createdAt: a.createdAt, position: a.position)
         : a).toList();
     notifyListeners();
-    await LocalStore.saveAccounts(accounts);
     final acc = accounts.firstWhere((a) => a.id == id);
+    await LocalStore.upsertAccount(acc);
     _enqueueDelta('accounts', acc.id, 'set', acc.toMap());
     _scheduleSyncToCloud();
   }
@@ -642,7 +651,7 @@ class AppProvider extends ChangeNotifier {
     if (user == null) return;
     accounts = accounts.where((a) => a.id != id).toList();
     notifyListeners();
-    await LocalStore.saveAccounts(accounts);
+    await LocalStore.deleteAccount(id);
     _enqueueDelta('accounts', id, 'delete', null);
     _scheduleSyncToCloud();
   }
@@ -653,7 +662,7 @@ class AppProvider extends ChangeNotifier {
     final cat = CategoryModel(id: id, name: name, icon: icon, type: type);
     categories = [...categories, cat];
     notifyListeners();
-    await LocalStore.saveCategories(categories);
+    await LocalStore.upsertCategory(cat);
     _enqueueDelta('categories', cat.id, 'set', cat.toMap());
     _scheduleSyncToCloud();
   }
@@ -664,8 +673,8 @@ class AppProvider extends ChangeNotifier {
         ? CategoryModel(id: c.id, name: name, icon: icon, type: type)
         : c).toList();
     notifyListeners();
-    await LocalStore.saveCategories(categories);
     final cat = categories.firstWhere((c) => c.id == id);
+    await LocalStore.upsertCategory(cat);
     _enqueueDelta('categories', cat.id, 'set', cat.toMap());
     _scheduleSyncToCloud();
   }
@@ -674,7 +683,7 @@ class AppProvider extends ChangeNotifier {
     if (user == null) return;
     categories = categories.where((c) => c.id != id).toList();
     notifyListeners();
-    await LocalStore.saveCategories(categories);
+    await LocalStore.deleteCategory(id);
     _enqueueDelta('categories', id, 'delete', null);
     _scheduleSyncToCloud();
   }
@@ -710,6 +719,7 @@ class AppProvider extends ChangeNotifier {
     debts = [debt, ...debts];
     _enqueueDelta('debts', debt.id, 'set', debt.toMap());
 
+    Account? updatedAccount;
     if (adjustAccountBalance && accountId.isNotEmpty) {
       // Lending reduces your account balance; borrowing increases it.
       final delta = debt.type == 'lent' ? -amount : amount;
@@ -722,6 +732,7 @@ class AppProvider extends ChangeNotifier {
             createdAt: a.createdAt,
             position: a.position,
           );
+          updatedAccount = updated;
           _enqueueDelta('accounts', updated.id, 'set', updated.toMap());
           return updated;
         }
@@ -731,8 +742,8 @@ class AppProvider extends ChangeNotifier {
 
     notifyListeners();
     await Future.wait([
-      LocalStore.saveDebts(debts),
-      if (adjustAccountBalance && accountId.isNotEmpty) LocalStore.saveAccounts(accounts),
+      LocalStore.upsertDebt(debt),
+      if (updatedAccount != null) LocalStore.upsertAccount(updatedAccount!),
     ]);
     _scheduleSyncToCloud();
   }
@@ -764,6 +775,7 @@ class AppProvider extends ChangeNotifier {
     final targetAccId = (accountId != null && accountId.isNotEmpty)
         ? accountId
         : target.accountId;
+    Account? updatedAccount;
     if (adjustAccountBalance && targetAccId.isNotEmpty) {
       // Receiving back a 'lent' debt increases balance; repaying a 'borrowed' debt reduces it.
       final delta = updated.type == 'lent' ? applied : -applied;
@@ -776,6 +788,7 @@ class AppProvider extends ChangeNotifier {
             createdAt: a.createdAt,
             position: a.position,
           );
+          updatedAccount = accUpdated;
           _enqueueDelta('accounts', accUpdated.id, 'set', accUpdated.toMap());
           return accUpdated;
         }
@@ -785,8 +798,8 @@ class AppProvider extends ChangeNotifier {
 
     notifyListeners();
     await Future.wait([
-      LocalStore.saveDebts(debts),
-      if (adjustAccountBalance && targetAccId.isNotEmpty) LocalStore.saveAccounts(accounts),
+      LocalStore.upsertDebt(updated),
+      if (updatedAccount != null) LocalStore.upsertAccount(updatedAccount!),
     ]);
     _scheduleSyncToCloud();
   }
@@ -796,7 +809,7 @@ class AppProvider extends ChangeNotifier {
     debts = debts.where((d) => d.id != debtId).toList();
     _enqueueDelta('debts', debtId, 'delete', null);
     notifyListeners();
-    await LocalStore.saveDebts(debts);
+    await LocalStore.deleteDebt(debtId);
     _scheduleSyncToCloud();
   }
 
