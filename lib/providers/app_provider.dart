@@ -812,6 +812,83 @@ class AppProvider extends ChangeNotifier {
     _scheduleSyncToCloud();
   }
 
+  /// Marks the remaining unpaid portion of a 'lent' debt as settled ([Bad Debt])
+  /// and logs an Expense transaction for that remaining amount without
+  /// re-deducting account balances (which were already deducted at lend time if
+  /// Update account balance was enabled).
+  Future<void> writeOffBadDebt(String debtId) async {
+    if (user == null) return;
+    DebtModel? target;
+    for (final d in debts) {
+      if (d.id == debtId) {
+        target = d;
+        break;
+      }
+    }
+    if (target == null || target.isSettled || target.type != 'lent') return;
+
+    final writeOffAmount = target.remainingAmount;
+    if (writeOffAmount <= 0) return;
+
+    CategoryModel? badDebtCategory;
+    for (final c in categories) {
+      final normalized = c.name.trim().toLowerCase();
+      if (c.type == 'expense' &&
+          (normalized == 'bad debt' || normalized == 'bad debts')) {
+        badDebtCategory = c;
+        break;
+      }
+    }
+
+    bool createdCategory = false;
+    if (badDebtCategory == null) {
+      final catId = _db.collection('_').doc().id;
+      badDebtCategory = CategoryModel(
+        id: catId,
+        name: 'Bad Debt',
+        icon: '💸',
+        type: 'expense',
+      );
+      categories = [...categories, badDebtCategory];
+      createdCategory = true;
+      _enqueueDelta('categories', badDebtCategory.id, 'set', badDebtCategory.toMap());
+    }
+
+    final updatedNote = target.note.isEmpty
+        ? '[Bad Debt]'
+        : '${target.note} • [Bad Debt]';
+    final updatedDebt = target.copyWith(
+      paidAmount: target.amount,
+      note: updatedNote,
+    );
+    debts = debts.map((d) => d.id == debtId ? updatedDebt : d).toList();
+    _enqueueDelta('debts', updatedDebt.id, 'set', updatedDebt.toMap());
+
+    final txId = _db.collection('_').doc().id;
+    final txAccountId = target.accountId.isNotEmpty
+        ? target.accountId
+        : (accounts.isNotEmpty ? accounts.first.id : '');
+    final badDebtTx = TransactionModel(
+      id: txId,
+      amount: writeOffAmount,
+      type: 'expense',
+      categoryId: badDebtCategory.id,
+      accountId: txAccountId,
+      note: 'Bad Debt - ${target.personName}${target.note.isNotEmpty ? ' (${target.note})' : ''}',
+      date: DateTime.now().millisecondsSinceEpoch,
+    );
+    transactions = [badDebtTx, ...transactions];
+    _enqueueDelta('transactions', badDebtTx.id, 'set', badDebtTx.toMap());
+
+    notifyListeners();
+    await Future.wait([
+      if (createdCategory) LocalStore.upsertCategory(badDebtCategory),
+      LocalStore.upsertDebt(updatedDebt),
+      LocalStore.upsertTransaction(badDebtTx),
+    ]);
+    _scheduleSyncToCloud();
+  }
+
   Future<void> signInWithGoogle() async {
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();

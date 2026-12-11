@@ -1081,110 +1081,85 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                                       ),
                                     ],
                                     if (!d.isSettled) ...[
-                                      const SizedBox(height: 14),
+                                      const SizedBox(height: 16),
                                       Row(
                                         children: [
-                                          TactileScale(
-                                            pressedScale: 0.88,
-                                            onTap: () async {
-                                              await provider.deleteDebt(d.id);
-                                              if (ctx.mounted) setDialogState(() {});
-                                            },
-                                            child: Container(
-                                              width: 44,
-                                              height: 44,
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFFE0000).withValues(alpha: 0.14),
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: const Color(0xFFFE0000).withValues(alpha: 0.28),
-                                                ),
-                                              ),
-                                              child: const Icon(
-                                                Icons.delete_outline_rounded,
-                                                color: Color(0xFFFE0000),
-                                                size: 20,
-                                              ),
-                                            ),
-                                          ),
-                                          const Spacer(),
-                                          TactileScale(
-                                            pressedScale: 0.94,
-                                            onTap: () async {
-                                              await _promptPartialPayment(context, provider, d, sym);
-                                              if (ctx.mounted) setDialogState(() {});
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.09),
-                                                borderRadius: BorderRadius.circular(100),
-                                                border: Border.all(
-                                                  color: Colors.white.withValues(alpha: 0.18),
-                                                ),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const Icon(
-                                                    Icons.payments_outlined,
-                                                    color: Colors.white70,
-                                                    size: 17,
-                                                  ),
-                                                  const SizedBox(width: 6),
-                                                  Text(
-                                                    'Pay Part',
-                                                    style: GoogleFonts.inter(
-                                                      color: Colors.white,
-                                                      fontSize: 14,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
+                                          Expanded(
+                                            child: _buildDebtActionPill(
+                                              icon: Icons.payments_outlined,
+                                              label: 'Pay Part',
+                                              color: Colors.white,
+                                              backgroundColor: Colors.white.withValues(alpha: 0.08),
+                                              borderColor: Colors.white.withValues(alpha: 0.18),
+                                              fontWeight: FontWeight.w600,
+                                              onTap: () async {
+                                                await _promptPartialPayment(context, provider, d, sym);
+                                                if (ctx.mounted) setDialogState(() {});
+                                              },
                                             ),
                                           ),
                                           const SizedBox(width: 10),
-                                          TactileScale(
-                                            pressedScale: 0.94,
-                                            onTap: () async {
-                                              await provider.recordDebtPayment(
-                                                d.id,
-                                                d.remainingAmount,
-                                                adjustAccountBalance: d.accountId.isNotEmpty,
-                                              );
-                                              if (ctx.mounted) setDialogState(() {});
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFF00FE06).withValues(alpha: 0.16),
-                                                borderRadius: BorderRadius.circular(100),
-                                                border: Border.all(
-                                                  color: const Color(0xFF00FE06).withValues(alpha: 0.45),
-                                                ),
-                                              ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const Icon(
-                                                    Icons.check_circle_outline_rounded,
-                                                    color: Color(0xFF00FE06),
-                                                    size: 17,
-                                                  ),
-                                                  const SizedBox(width: 6),
-                                                  Text(
-                                                    'Settle',
-                                                    style: GoogleFonts.inter(
-                                                      color: const Color(0xFF00FE06),
-                                                      fontSize: 14,
-                                                      fontWeight: FontWeight.w700,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
+                                          Expanded(
+                                            child: _buildDebtActionPill(
+                                              icon: Icons.check_circle_outline_rounded,
+                                              label: 'Settle',
+                                              color: const Color(0xFF00FE06),
+                                              backgroundColor: const Color(0xFF00FE06).withValues(alpha: 0.15),
+                                              borderColor: const Color(0xFF00FE06).withValues(alpha: 0.45),
+                                              fontWeight: FontWeight.w700,
+                                              onTap: () async {
+                                                await provider.recordDebtPayment(
+                                                  d.id,
+                                                  d.remainingAmount,
+                                                  adjustAccountBalance: d.accountId.isNotEmpty,
+                                                );
+                                                if (ctx.mounted) setDialogState(() {});
+                                              },
                                             ),
                                           ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: _buildDebtActionPill(
+                                              icon: Icons.delete_outline_rounded,
+                                              label: 'Delete',
+                                              color: const Color(0xFFFE0000),
+                                              backgroundColor: const Color(0xFFFE0000).withValues(alpha: 0.12),
+                                              borderColor: const Color(0xFFFE0000).withValues(alpha: 0.30),
+                                              fontWeight: FontWeight.w600,
+                                              onTap: () async {
+                                                await provider.deleteDebt(d.id);
+                                                if (ctx.mounted) setDialogState(() {});
+                                              },
+                                            ),
+                                          ),
+                                          if (isLent) ...[
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: _buildDebtActionPill(
+                                                icon: Icons.money_off_rounded,
+                                                label: 'Bad Debt',
+                                                color: const Color(0xFFFF9F0A),
+                                                backgroundColor: const Color(0xFFFF9F0A).withValues(alpha: 0.14),
+                                                borderColor: const Color(0xFFFF9F0A).withValues(alpha: 0.42),
+                                                fontWeight: FontWeight.w700,
+                                                onTap: () async {
+                                                  final confirmed = await _confirmBadDebtWriteOff(
+                                                    context,
+                                                    provider,
+                                                    d,
+                                                    sym,
+                                                  );
+                                                  if (confirmed && ctx.mounted) {
+                                                    setDialogState(() {});
+                                                  }
+                                                },
+                                              ),
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     ],
@@ -1244,6 +1219,96 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
         onInvalid: () => _showError('Enter a valid amount.'),
       ),
     );
+  }
+
+  Widget _buildDebtActionPill({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color backgroundColor,
+    required Color borderColor,
+    required FontWeight fontWeight,
+    required VoidCallback onTap,
+  }) {
+    return TactileScale(
+      pressedScale: 0.96,
+      onTap: onTap,
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(color: borderColor),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 17),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                  color: color,
+                  fontSize: 13.5,
+                  fontWeight: fontWeight,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _confirmBadDebtWriteOff(
+    BuildContext context,
+    AppProvider provider,
+    DebtModel debt,
+    String sym,
+  ) async {
+    bool confirmed = false;
+    await showSmoothModalDialog(
+      context: context,
+      builder: (ctx) => GlassModalDialog(
+        title: 'Write Off as Bad Debt?',
+        content: Text(
+          'Mark the remaining $sym${debt.remainingAmount.formatIndianCurrency()} from ${debt.personName} as settled and log a Bad Debt expense entry.\n\nYour account balances will not be changed.',
+          style: GoogleFonts.inter(
+            color: Colors.white.withValues(alpha: 0.8),
+            fontSize: 14,
+            height: 1.45,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.inter(color: Colors.white70),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              confirmed = true;
+              await provider.writeOffBadDebt(debt.id);
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: Text(
+              'Write Off',
+              style: GoogleFonts.inter(
+                color: const Color(0xFFFF9F0A),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return confirmed;
   }
 
   Widget _buildTextField(String hint, TextEditingController controller, bool isNumber) {
