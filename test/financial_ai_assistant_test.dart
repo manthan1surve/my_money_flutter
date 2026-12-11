@@ -253,7 +253,7 @@ void main() {
       expect(res.isPrediction, isTrue);
       expect(res.title.toLowerCase(), contains('income'));
       expect(res.title.toLowerCase(), isNot(contains('expense')));
-      expect(res.heroColor, const Color(0xFF00FE06));
+      expect(res.heroColor, const Color(0xFF00FF66));
       expect(res.matchedTransactions.every((t) => t.type == 'income'), isTrue);
     });
 
@@ -299,7 +299,7 @@ void main() {
 
       expect(res.isPrediction, isTrue);
       expect(res.title.toLowerCase(), contains('salary'));
-      expect(res.heroColor, const Color(0xFF00FE06));
+      expect(res.heroColor, const Color(0xFF00FF66));
       expect(res.matchedTransactions.every((t) => t.categoryId == salaryCategory.id), isTrue);
     });
 
@@ -428,7 +428,7 @@ void main() {
       );
 
       expect(res.isMonthlyHistorical, isTrue);
-      expect(res.heroColor, const Color(0xFF00FE06));
+      expect(res.heroColor, const Color(0xFF00FF66));
       expect(res.matchedTransactions.every((t) => t.type == 'income'), isTrue);
     });
 
@@ -528,7 +528,7 @@ void main() {
       expect(res.heroValue, contains('1,000'));
       expect(res.heroValue, contains('50.0%'));
       expect(res.heroSubtitle?.toLowerCase(), contains('food'));
-      expect(res.heroColor, const Color(0xFFFE0000));
+      expect(res.heroColor, const Color(0xFFFF2E43));
       expect(res.categoryBreakdown.length, 2);
       expect(res.categoryBreakdown.first.name.toLowerCase(), contains('food'));
 
@@ -581,7 +581,7 @@ void main() {
       expect(res.heroValue, contains('4,800'));
       expect(res.heroValue, contains('80.0%'));
       expect(res.heroSubtitle?.toLowerCase(), contains('travel'));
-      expect(res.heroColor, const Color(0xFF00FE06));
+      expect(res.heroColor, const Color(0xFF00FF66));
       expect(res.insights.any((i) => i.contains('Travel') && i.contains('4,800') && i.contains('80.0%')), isTrue);
     });
 
@@ -630,7 +630,7 @@ void main() {
       );
 
       expect(res.isMonthlyHistorical, isTrue);
-      expect(res.heroColor, const Color(0xFF00FE06));
+      expect(res.heroColor, const Color(0xFF00FF66));
       expect(res.heroValue, contains('900'));
       expect(res.monthlySeries.length, 3);
       expect(res.monthlySeries[0].monthLabel, 'Jul 2026');
@@ -688,7 +688,7 @@ void main() {
         currency: currency,
         referenceDate: fixedNow,
       );
-      expect(grantsRes.heroColor, const Color(0xFF00FE06));
+      expect(grantsRes.heroColor, const Color(0xFF00FF66));
       expect(grantsRes.heroValue, contains('4,000'));
     });
 
@@ -737,7 +737,7 @@ void main() {
         referenceDate: fixedNow,
       );
       expect(receivedMonthly.isMonthlyHistorical, isTrue);
-      expect(receivedMonthly.heroColor, const Color(0xFF00FE06));
+      expect(receivedMonthly.heroColor, const Color(0xFF00FF66));
       expect(receivedMonthly.heroValue, contains('3,500'));
       expect(receivedMonthly.monthlySeries.length, 2);
 
@@ -748,7 +748,7 @@ void main() {
         currency: currency,
         referenceDate: fixedNow,
       );
-      expect(givenThisMonth.heroColor, const Color(0xFFFE0000));
+      expect(givenThisMonth.heroColor, const Color(0xFFFF2E43));
       expect(givenThisMonth.heroValue, contains('800'));
       expect(givenThisMonth.matchedTransactions.length, 1);
       expect(givenThisMonth.matchedTransactions.first.id, 't_gift_out_1');
@@ -786,7 +786,7 @@ void main() {
       );
 
       expect(res.isMonthlyHistorical, isTrue);
-      expect(res.heroColor, const Color(0xFF00FE06));
+      expect(res.heroColor, const Color(0xFF00FF66));
       expect(res.heroValue, contains('200'));
       expect(res.monthlySeries.length, 2);
     });
@@ -822,7 +822,7 @@ void main() {
         referenceDate: fixedNow,
       );
       expect(owesMe.heroValue, contains('600'));
-      expect(owesMe.heroColor, const Color(0xFF00FE06));
+      expect(owesMe.heroColor, const Color(0xFF00FF66));
       expect(owesMe.insights.any((i) => i.contains('Rahul') && i.contains('600')), isTrue);
 
       final iOwe = FinancialAiAssistant.processQuery(
@@ -834,7 +834,7 @@ void main() {
         referenceDate: fixedNow,
       );
       expect(iOwe.heroValue, contains('500'));
-      expect(iOwe.heroColor, const Color(0xFFFE0000));
+      expect(iOwe.heroColor, const Color(0xFFFF2E43));
       expect(iOwe.insights.any((i) => i.contains('Priya') && i.contains('500')), isTrue);
 
       final rahulRes = FinancialAiAssistant.processQuery(

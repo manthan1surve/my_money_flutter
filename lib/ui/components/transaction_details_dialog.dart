@@ -23,7 +23,15 @@ class TransactionDetailsDialog extends BaseModalDialog {
     required this.parentContext,
     this.category,
     this.account,
-  }) : super(title: 'Record Details', borderRadius: 24.0, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16));
+  }) : super(
+          title: 'Record Details',
+          borderRadius: 24.0,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          blurSigma: 5.0,
+          backgroundColor: const Color(0x0DFFFFFF),
+          borderColor: const Color(0x4DFFFFFF),
+          borderWidth: 1.5,
+        );
 
   void _showEditForm(BuildContext context) {
     Navigator.pop(context);
@@ -55,57 +63,74 @@ class TransactionDetailsDialog extends BaseModalDialog {
 
   @override
   Widget buildDialogHeader(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        TactileScale(
-          pressedScale: 0.88,
-          onTap: () => Navigator.pop(context),
-          child: const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Icon(Icons.close, color: Colors.white, size: 22),
-          ),
-        ),
-        Text(
-          transaction.type.toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white70,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.2,
-          ),
-        ),
-        Row(
-          children: [
-            TactileScale(
-              pressedScale: 0.88,
-              onTap: () => _confirmDelete(context),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Image.asset(
-                  'assets/delete.png',
-                  color: Colors.white,
-                  width: 20,
-                  height: 20,
+    return SizedBox(
+      height: 36,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Align(
+            alignment: Alignment.topLeft,
+            child: Transform.translate(
+              offset: const Offset(-8, -4),
+              child: TactileScale(
+                pressedScale: 0.88,
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.close, color: Colors.white, size: 18),
                 ),
               ),
             ),
-            const SizedBox(width: 4),
-            TactileScale(
-              pressedScale: 0.88,
-              onTap: () => _showEditForm(context),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Image.asset(
-                  'assets/edit1.png',
-                  color: Colors.white,
-                  width: 20,
-                  height: 20,
-                ),
-              ),
+          ),
+          Text(
+            transaction.type.toUpperCase(),
+            style: const TextStyle(
+              color: Colors.white70,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.2,
             ),
-          ],
-        ),
-      ],
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TactileScale(
+                  pressedScale: 0.88,
+                  onTap: () => _confirmDelete(context),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6.0),
+                    child: Image.asset(
+                      'assets/delete.png',
+                      color: Colors.white,
+                      width: 20,
+                      height: 20,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                TactileScale(
+                  pressedScale: 0.88,
+                  onTap: () => _showEditForm(context),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6.0),
+                    child: Image.asset(
+                      'assets/edit1.png',
+                      color: Colors.white,
+                      width: 20,
+                      height: 20,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -123,7 +148,7 @@ class TransactionDetailsDialog extends BaseModalDialog {
       } catch (_) {}
     }
 
-    final amountColor = isTransfer ? Colors.white : (isExpense ? const Color(0xFFFE0000) : const Color(0xFF00FE06));
+    final amountColor = isTransfer ? Colors.white : (isExpense ? const Color(0xFFFF2E43) : const Color(0xFF00FF66));
     final dateStr = DateFormat('MMM dd, yyyy h:mm a').format(DateTime.fromMillisecondsSinceEpoch(transaction.date));
 
     return Column(
@@ -256,7 +281,7 @@ class _DeleteConfirmationModal extends BaseModalDialog {
         pressedScale: 0.92,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFE0000),
+            backgroundColor: const Color(0xFFFF2E43),
             foregroundColor: Colors.white,
             elevation: 0,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

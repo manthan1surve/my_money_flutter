@@ -10,6 +10,9 @@ abstract class BaseModalDialog extends StatelessWidget {
   final bool isCentered;
   final bool scrollableContent;
   final double blurSigma;
+  final Color? backgroundColor;
+  final Color? borderColor;
+  final double borderWidth;
 
   const BaseModalDialog({
     super.key,
@@ -18,7 +21,10 @@ abstract class BaseModalDialog extends StatelessWidget {
     this.padding = const EdgeInsets.all(24.0),
     this.isCentered = true,
     this.scrollableContent = true,
-    this.blurSigma = 12.0,
+    this.blurSigma = 5.0,
+    this.backgroundColor,
+    this.borderColor,
+    this.borderWidth = 1.5,
   });
 
   /// Abstract Method: Subclasses implement this to render specific modal content.
@@ -85,11 +91,11 @@ abstract class BaseModalDialog extends StatelessWidget {
     Widget dialogBody = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: const Color(0xFF0C1214).withValues(alpha: 0.75),
+        color: backgroundColor ?? const Color(0x0DFFFFFF),
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.14),
-          width: 1.2,
+          color: borderColor ?? const Color(0x4DFFFFFF),
+          width: borderWidth,
         ),
       ),
       child: Column(
@@ -176,7 +182,10 @@ class GlassModalDialog extends BaseModalDialog {
     super.borderRadius = 28.0,
     super.padding = const EdgeInsets.all(24.0),
     super.scrollableContent = true,
-    super.blurSigma = 12.0,
+    super.blurSigma = 5.0,
+    super.backgroundColor,
+    super.borderColor,
+    super.borderWidth = 1.5,
   });
 
   @override
@@ -195,12 +204,13 @@ Future<T?> showSmoothModalDialog<T>({
   required WidgetBuilder builder,
   bool barrierDismissible = true,
   Duration duration = const Duration(milliseconds: 240),
+  Color? barrierColor,
 }) {
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withValues(alpha: 0.65),
+    barrierColor: barrierColor ?? Colors.black.withValues(alpha: 0.30),
     transitionDuration: duration,
     pageBuilder: (context, animation, secondaryAnimation) => builder(context),
     transitionBuilder: (context, animation, secondaryAnimation, child) {

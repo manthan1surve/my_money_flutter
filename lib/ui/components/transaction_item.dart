@@ -49,12 +49,12 @@ class _TransactionItemState extends State<TransactionItem> {
   static final TextStyle _amountIncomeStyle = GoogleFonts.inter(
     fontSize: 16,
     fontWeight: FontWeight.w600,
-    color: const Color(0xFF00FE06),
+    color: const Color(0xFF00FF66),
   );
   static final TextStyle _amountExpenseStyle = GoogleFonts.inter(
     fontSize: 16,
     fontWeight: FontWeight.w600,
-    color: const Color(0xFFFE0000),
+    color: const Color(0xFFFF2E43),
   );
 
   Timer? _pressDownTimer;
@@ -115,7 +115,7 @@ class _TransactionItemState extends State<TransactionItem> {
       PageRouteBuilder(
         opaque: false,
         barrierDismissible: true,
-        barrierColor: Colors.black54,
+        barrierColor: Colors.black.withValues(alpha: 0.30),
         transitionDuration: const Duration(milliseconds: 260),
         reverseTransitionDuration: const Duration(milliseconds: 220),
         pageBuilder: (context, animation, secondaryAnimation) => TransactionDetailsDialog(
@@ -144,12 +144,12 @@ class _TransactionItemState extends State<TransactionItem> {
 
   BoxDecoration _buildDecoration() {
     return BoxDecoration(
-      color: const Color(0xFF0C1214).withValues(alpha: 0.60),
+      color: Colors.black,
       borderRadius: BorderRadius.circular(20),
       border: Border.all(
         color: _isPressed
             ? Colors.white.withValues(alpha: 0.30)
-            : Colors.white.withValues(alpha: 0.11),
+            : Colors.white.withValues(alpha: 0.15),
         width: _isPressed ? 1.2 : 1.0,
       ),
     );

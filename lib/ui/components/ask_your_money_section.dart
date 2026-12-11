@@ -287,8 +287,8 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                                         final acc = accountMap[t.accountId];
                                         final sign = t.type == 'expense' ? '-' : (t.type == 'income' ? '+' : '');
                                         final amountColor = t.type == 'expense'
-                                            ? const Color(0xFFFE0000)
-                                            : (t.type == 'income' ? const Color(0xFF00FE06) : Colors.white);
+                                            ? const Color(0xFFFF2E43)
+                                            : (t.type == 'income' ? const Color(0xFF00FF66) : Colors.white);
 
                                         return GestureDetector(
                                           onTap: () {
@@ -383,9 +383,9 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF0C1214).withValues(alpha: 0.62),
+        color: Colors.black,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1.5),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -693,21 +693,21 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: (result.comparisonIsPositiveForUser ?? true)
-                        ? const Color(0xFF00FE06).withValues(alpha: 0.15)
-                        : const Color(0xFFFE0000).withValues(alpha: 0.15),
+                        ? const Color(0xFF00FF66).withValues(alpha: 0.15)
+                        : const Color(0xFFFF2E43).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: (result.comparisonIsPositiveForUser ?? true)
-                          ? const Color(0xFF00FE06).withValues(alpha: 0.3)
-                          : const Color(0xFFFE0000).withValues(alpha: 0.3),
+                          ? const Color(0xFF00FF66).withValues(alpha: 0.3)
+                          : const Color(0xFFFF2E43).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Text(
                     result.comparisonBadge!,
                     style: TextStyle(
                       color: (result.comparisonIsPositiveForUser ?? true)
-                          ? const Color(0xFF00FE06)
-                          : const Color(0xFFFE0000),
+                          ? const Color(0xFF00FF66)
+                          : const Color(0xFFFF2E43),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -861,7 +861,7 @@ class _AskYourMoneySectionState extends State<AskYourMoneySection> {
             const SizedBox(height: 16),
             ...result.monthlySeries.map((item) {
               final barColor = result.isSavingsResult
-                  ? (item.amount >= 0 ? const Color(0xFF00FE06) : const Color(0xFFFE0000))
+                  ? (item.amount >= 0 ? const Color(0xFF00FF66) : const Color(0xFFFF2E43))
                   : result.heroColor;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 14),

@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -107,35 +106,18 @@ class GlassCardWidget extends BaseCardWidget {
 
   @override
   Widget buildCardContainer(BuildContext context, Widget cardChild) {
-    final effectiveGradient = gradient ??
-        LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.10),
-            Colors.white.withValues(alpha: 0.06),
-          ],
-          stops: const [0.0, 1.0],
-        );
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: backgroundColor?.withValues(alpha: 0.12),
-            gradient: backgroundColor == null ? effectiveGradient : null,
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(
-              color: borderColor.withValues(alpha: 0.22),
-              width: borderWidth,
-            ),
-          ),
-          child: RepaintBoundary(child: cardChild),
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: backgroundColor ?? Colors.black,
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(
+          color: borderColor.withValues(alpha: 0.15),
+          width: borderWidth,
         ),
       ),
+      child: RepaintBoundary(child: cardChild),
     );
   }
 }
@@ -154,7 +136,7 @@ class SolidCardWidget extends BaseCardWidget {
     super.width = double.infinity,
     super.height = double.nan,
     super.onTap,
-    this.backgroundColor = const Color(0xFF0C1214),
+    this.backgroundColor = Colors.black,
     this.border,
   });
 
@@ -163,9 +145,13 @@ class SolidCardWidget extends BaseCardWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: backgroundColor.withValues(alpha: 0.62),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: border ?? Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: border ??
+            Border.all(
+              color: Colors.white.withValues(alpha: 0.15),
+              width: 1.25,
+            ),
       ),
       child: cardChild,
     );

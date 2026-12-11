@@ -314,7 +314,7 @@ class _DashboardScreenState extends BaseScreenState<DashboardScreen> with Single
                                 color: Colors.white.withValues(alpha: _isSearchActive ? 0.3 : 0.0),
                                 width: 1.5,
                               ),
-                              color: _isSearchActive ? const Color(0xFF0C1214).withValues(alpha: 0.65) : Colors.transparent,
+                              color: _isSearchActive ? Colors.black : Colors.transparent,
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(22),
@@ -431,9 +431,9 @@ class _DashboardScreenState extends BaseScreenState<DashboardScreen> with Single
           height: 90,
           margin: const EdgeInsets.only(left: 20, right: 20, top: 0, bottom: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFF0C1214).withValues(alpha: 0.58),
+            color: Colors.black,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
           ),
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {

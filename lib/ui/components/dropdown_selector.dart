@@ -40,11 +40,15 @@ class _DropdownSelectorState<T> extends State<DropdownSelector<T>> {
     final selected = await showSmoothModalDialog<T>(
       context: context,
       duration: const Duration(milliseconds: 240),
+      barrierColor: Colors.black.withValues(alpha: 0.30),
       builder: (dialogCtx) {
         return GlassModalDialog(
           title: widget.label ?? 'SELECT',
           scrollableContent: false,
-          blurSigma: 12.0,
+          blurSigma: 5.0,
+          backgroundColor: Colors.white.withValues(alpha: 0.05),
+          borderColor: Colors.white.withValues(alpha: 0.30),
+          borderWidth: 1.5,
           content: _DropdownModalContent<T>(
             items: widget.items,
             selectedItem: widget.selectedItem,
@@ -93,20 +97,24 @@ class _DropdownSelectorState<T> extends State<DropdownSelector<T>> {
           TactileScale(
             pressedScale: 0.97,
             onTap: _showModal,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1A1A1A),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: _isOpen
-                      ? Colors.white.withValues(alpha: 0.28)
-                      : Colors.white.withValues(alpha: 0.08),
-                  width: _isOpen ? 1.2 : 1.0,
-                ),
-              ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _isOpen
+                          ? Colors.white.withValues(alpha: 0.45)
+                          : Colors.white.withValues(alpha: 0.30),
+                      width: 1.5,
+                    ),
+                  ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -150,6 +158,8 @@ class _DropdownSelectorState<T> extends State<DropdownSelector<T>> {
                     ),
                   ),
                 ],
+              ),
+                ),
               ),
             ),
           ),

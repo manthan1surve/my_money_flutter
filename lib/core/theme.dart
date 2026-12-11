@@ -43,7 +43,7 @@ ThemeData buildAppTheme() {
       primary: AppColors.accent,
       secondary: AppColors.accentBright,
       error: AppColors.danger,
-      surface: Color(0xFF0C1214),
+      surface: Colors.black,
     ),
     textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
   );

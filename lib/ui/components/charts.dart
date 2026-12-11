@@ -251,8 +251,8 @@ class AnimatedConcentricRingsPainter extends CustomPainter {
 
       // Background track
       final double bgAlpha = hasSelection
-          ? ui.lerpDouble(0.05, 0.02, selectFactor)!
-          : 0.05;
+          ? ui.lerpDouble(0.12, 0.05, selectFactor)!
+          : 0.12;
       _bgPaint
         ..color = Colors.white.withValues(alpha: bgAlpha)
         ..strokeWidth = strokeWidth;
@@ -530,7 +530,7 @@ class _AnimatedPieChartState extends State<AnimatedPieChart>
 
     final isExpense = widget.analysisType == 'expense';
     final typeLabel = isExpense ? "EXPENSE" : "INCOME";
-    final typeColor = isExpense ? const Color(0xFFFE0000) : const Color(0xFF00FE06);
+    final typeColor = isExpense ? const Color(0xFFFF2E43) : const Color(0xFF00FF66);
 
     return Column(
       key: const ValueKey('total_center_display'),
@@ -651,7 +651,7 @@ class _PieChartPainter extends CustomPainter {
     final bgPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..color = Colors.white.withValues(alpha: 0.06);
+      ..color = Colors.white.withValues(alpha: 0.13);
     canvas.drawCircle(center, midRadius, bgPaint);
 
     if (data.isEmpty || progress <= 0) return;
@@ -1114,8 +1114,8 @@ class _StaticLineChartPainter extends CustomPainter {
 
     // Draw background grid lines (subtle white grid)
     final gridPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.05)
-      ..strokeWidth = 0.6
+      ..color = Colors.white.withValues(alpha: 0.14)
+      ..strokeWidth = 0.8
       ..style = PaintingStyle.stroke;
 
     const double gridSpacing = 24.0;
@@ -1356,11 +1356,11 @@ class _CustomGroupedBarChartState extends State<CustomGroupedBarChart> {
                 opacity: _selectedIndex == null ? 1.0 : 0.0,
                 child: Row(
                   children: [
-                    Container(width: 8, height: 8, decoration: BoxDecoration(color: const Color(0xFF00FE06), borderRadius: BorderRadius.circular(2))),
+                    Container(width: 8, height: 8, decoration: BoxDecoration(color: const Color(0xFF00FF66), borderRadius: BorderRadius.circular(2))),
                     const SizedBox(width: 5),
                     Text("Income", style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 10)),
                     const SizedBox(width: 15),
-                    Container(width: 8, height: 8, decoration: BoxDecoration(color: const Color(0xFFFE0000), borderRadius: BorderRadius.circular(2))),
+                    Container(width: 8, height: 8, decoration: BoxDecoration(color: const Color(0xFFFF2E43), borderRadius: BorderRadius.circular(2))),
                     const SizedBox(width: 5),
                     Text("Expense", style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 10)),
                   ],
@@ -1387,7 +1387,7 @@ class _CustomGroupedBarChartState extends State<CustomGroupedBarChart> {
               bottom: 30,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: ticks.map((t) => Container(height: 1, color: Colors.white.withValues(alpha: 0.05))).toList(), 
+                children: ticks.map((t) => Container(height: 1, color: Colors.white.withValues(alpha: 0.14))).toList(), 
               ),
             ),
 
@@ -1427,11 +1427,11 @@ class _CustomGroupedBarChartState extends State<CustomGroupedBarChart> {
                                     child: Container(
                                       width: 10,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF00FE06),
+                                        color: const Color(0xFF00FF66),
                                         borderRadius: const BorderRadius.only(topLeft: Radius.circular(3), topRight: Radius.circular(3)),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: const Color(0xFF00FE06).withValues(alpha: 0.4),
+                                            color: const Color(0xFF00FF66).withValues(alpha: 0.4),
                                             blurRadius: 8,
                                             spreadRadius: 1,
                                             offset: const Offset(0, -2),
@@ -1448,11 +1448,11 @@ class _CustomGroupedBarChartState extends State<CustomGroupedBarChart> {
                                     child: Container(
                                       width: 10,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFFE0000),
+                                        color: const Color(0xFFFF2E43),
                                         borderRadius: const BorderRadius.only(topLeft: Radius.circular(3), topRight: Radius.circular(3)),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: const Color(0xFFFE0000).withValues(alpha: 0.4),
+                                            color: const Color(0xFFFF2E43).withValues(alpha: 0.4),
                                             blurRadius: 8,
                                             spreadRadius: 1,
                                             offset: const Offset(0, -2),
@@ -1520,14 +1520,14 @@ class _CustomGroupedBarChartState extends State<CustomGroupedBarChart> {
                                 style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11, fontWeight: FontWeight.w500),
                               ),
                               const SizedBox(width: 8),
-                              Container(width: 6, height: 6, decoration: BoxDecoration(color: const Color(0xFF00FE06), borderRadius: BorderRadius.circular(3))),
+                              Container(width: 6, height: 6, decoration: BoxDecoration(color: const Color(0xFF00FF66), borderRadius: BorderRadius.circular(3))),
                               const SizedBox(width: 4),
                               Text(
                                 "${widget.currencySymbol}${widget.data[_selectedIndex!]['income'].round()}",
                                 style: GoogleFonts.inter(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(width: 12),
-                              Container(width: 6, height: 6, decoration: BoxDecoration(color: const Color(0xFFFE0000), borderRadius: BorderRadius.circular(3))),
+                              Container(width: 6, height: 6, decoration: BoxDecoration(color: const Color(0xFFFF2E43), borderRadius: BorderRadius.circular(3))),
                               const SizedBox(width: 4),
                               Text(
                                 "${widget.currencySymbol}${widget.data[_selectedIndex!]['expense'].round()}",

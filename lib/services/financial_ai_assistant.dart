@@ -101,8 +101,8 @@ class AiQueryResult {
 
 /// Palette of curated accent colors for category breakdowns.
 const List<Color> _categoryColors = [
-  Color(0xFF00FE06), // Neon Green
-  Color(0xFFFE0000), // Neon Red
+  Color(0xFF00FF66), // Neon Green
+  Color(0xFFFF2E43), // Neon Red
   Color(0xFF00BCD4), // Cyan
   Color(0xFFFF9800), // Orange
   Color(0xFFFFEB3B), // Yellow
@@ -319,8 +319,8 @@ class FinancialAiAssistant {
         heroValue: '$sym${net.abs().formatIndianCurrency()}',
         heroSubtitle: '${personDebts.length} active record${personDebts.length == 1 ? '' : 's'}',
         heroColor: isOwedToUser
-            ? const Color(0xFF00FE06)
-            : (isUserOwes ? const Color(0xFFFE0000) : Colors.white70),
+            ? const Color(0xFF00FF66)
+            : (isUserOwes ? const Color(0xFFFF2E43) : Colors.white70),
         periodLabel: 'Lent & Owed Balance',
         insights: insights,
       );
@@ -362,7 +362,7 @@ class FinancialAiAssistant {
         title: 'Money Others Owe You',
         heroValue: '$sym${totalLent.formatIndianCurrency()}',
         heroSubtitle: '${lenders.length} person${lenders.length == 1 ? '' : 's'}',
-        heroColor: totalLent > 0 ? const Color(0xFF00FE06) : Colors.white70,
+        heroColor: totalLent > 0 ? const Color(0xFF00FF66) : Colors.white70,
         periodLabel: 'Active Lent Records',
         insights: lenders.isEmpty
             ? const ['Nobody currently owes you money.']
@@ -379,7 +379,7 @@ class FinancialAiAssistant {
         title: 'Money You Owe Others',
         heroValue: '$sym${totalBorrowed.formatIndianCurrency()}',
         heroSubtitle: '${owedTo.length} person${owedTo.length == 1 ? '' : 's'}',
-        heroColor: totalBorrowed > 0 ? const Color(0xFFFE0000) : Colors.white70,
+        heroColor: totalBorrowed > 0 ? const Color(0xFFFF2E43) : Colors.white70,
         periodLabel: 'Active Borrowed Records',
         insights: owedTo.isEmpty
             ? const ['You do not owe anyone money right now.']
@@ -396,8 +396,8 @@ class FinancialAiAssistant {
       heroValue: '${net < 0 ? '-' : ''}$sym${net.abs().formatIndianCurrency()}',
       heroSubtitle: 'Lent: $sym${totalLent.formatIndianCurrency()} · Owed: $sym${totalBorrowed.formatIndianCurrency()}',
       heroColor: net > 0
-          ? const Color(0xFF00FE06)
-          : (net < 0 ? const Color(0xFFFE0000) : Colors.white70),
+          ? const Color(0xFF00FF66)
+          : (net < 0 ? const Color(0xFFFF2E43) : Colors.white70),
       periodLabel: '${peopleList.length} active person${peopleList.length == 1 ? '' : 's'}',
       insights: peopleList.isEmpty
           ? const ['All lent and borrowed balances are settled.']
@@ -1092,8 +1092,8 @@ class FinancialAiAssistant {
                 : '-$sym${bestAmt.abs().formatIndianCurrency()}');
 
     final heroColor = isSavings
-        ? ((showTotal ? total : bestAmt) >= 0 ? const Color(0xFF00FE06) : const Color(0xFFFE0000))
-        : (isIncome ? const Color(0xFF00FE06) : const Color(0xFFFE0000));
+        ? ((showTotal ? total : bestAmt) >= 0 ? const Color(0xFF00FF66) : const Color(0xFFFF2E43))
+        : (isIncome ? const Color(0xFF00FF66) : const Color(0xFFFF2E43));
 
     final catLabel = matchedCat != null
         ? '${matchedCat.icon} ${matchedCat.name} '
@@ -1185,7 +1185,7 @@ class FinancialAiAssistant {
       query: query,
       title: "Your spending this month",
       heroValue: "${currency.symbol}${total.formatIndianCurrency()}",
-      heroColor: const Color(0xFFFE0000),
+      heroColor: const Color(0xFFFF2E43),
       periodLabel: "Period: ${range.label}",
       comparisonBadge: comparisonBadge,
       comparisonIsPositiveForUser: comparisonIsPositiveForUser,
@@ -1226,7 +1226,7 @@ class FinancialAiAssistant {
       query: query,
       title: "Your income this month",
       heroValue: "${currency.symbol}${total.formatIndianCurrency()}",
-      heroColor: const Color(0xFF00FE06),
+      heroColor: const Color(0xFF00FF66),
       periodLabel: "Period: ${range.label}",
       categoryBreakdown: breakdown,
       insights: insights,
@@ -1278,7 +1278,7 @@ class FinancialAiAssistant {
     DateTime now,
   ) {
     final isIncome = category.type == 'income';
-    final accentColor = isIncome ? const Color(0xFF00FE06) : const Color(0xFFFE0000);
+    final accentColor = isIncome ? const Color(0xFF00FF66) : const Color(0xFFFF2E43);
     final range = _resolveDateRange(query, now);
     final targetTrans = transactions.where((t) {
       if (t.categoryId != category.id) return false;
@@ -1440,7 +1440,7 @@ class FinancialAiAssistant {
       if (increased.isEmpty) {
         heroValue = "No Increases";
         heroSubtitle = "Great news! No category spending increased vs $lastMonthName.";
-        heroColor = const Color(0xFF00FE06);
+        heroColor = const Color(0xFF00FF66);
         comparisonBadge = null;
         comparisonIsPositiveForUser = true;
         insights.add("All categories stayed flat or decreased compared to $lastMonthName.");
@@ -1448,7 +1448,7 @@ class FinancialAiAssistant {
         final top = increased.first;
         heroValue = "+$sym${top.diff.formatIndianCurrency()} (+${top.pct.toStringAsFixed(1)}%)";
         heroSubtitle = "${top.category.icon} ${top.category.name} increased most ($sym${top.curAmt.formatIndianCurrency()} vs $sym${top.lastAmt.formatIndianCurrency()})";
-        heroColor = const Color(0xFFFE0000);
+        heroColor = const Color(0xFFFF2E43);
         comparisonBadge = "+$sym${top.diff.formatIndianCurrency()}";
         comparisonIsPositiveForUser = false;
 
@@ -1468,7 +1468,7 @@ class FinancialAiAssistant {
             icon: d.category.icon,
             amount: d.diff,
             percentage: d.pct.clamp(0.0, 100.0),
-            color: const Color(0xFFFE0000),
+            color: const Color(0xFFFF2E43),
           );
         }).toList();
 
@@ -1488,7 +1488,7 @@ class FinancialAiAssistant {
         final top = decreased.first;
         heroValue = "-$sym${top.diff.abs().formatIndianCurrency()} (-${top.pct.abs().toStringAsFixed(1)}%)";
         heroSubtitle = "${top.category.icon} ${top.category.name} dropped most ($sym${top.curAmt.formatIndianCurrency()} vs $sym${top.lastAmt.formatIndianCurrency()})";
-        heroColor = const Color(0xFF00FE06);
+        heroColor = const Color(0xFF00FF66);
         comparisonBadge = "-$sym${top.diff.abs().formatIndianCurrency()}";
         comparisonIsPositiveForUser = true;
 
@@ -1508,7 +1508,7 @@ class FinancialAiAssistant {
             icon: d.category.icon,
             amount: d.diff.abs(),
             percentage: d.pct.abs().clamp(0.0, 100.0),
-            color: const Color(0xFF00FE06),
+            color: const Color(0xFF00FF66),
           );
         }).toList();
 
@@ -1524,19 +1524,19 @@ class FinancialAiAssistant {
       if (topInc != null && topDec != null) {
         heroValue = "+$sym${topInc.diff.formatIndianCurrency()} (+${topInc.pct.toStringAsFixed(1)}%)";
         heroSubtitle = "Top up: ${topInc.category.icon} ${topInc.category.name} · Top drop: ${topDec.category.icon} ${topDec.category.name} (-$sym${topDec.diff.abs().formatIndianCurrency()})";
-        heroColor = topInc.diff.abs() >= topDec.diff.abs() ? const Color(0xFFFE0000) : const Color(0xFF00FE06);
+        heroColor = topInc.diff.abs() >= topDec.diff.abs() ? const Color(0xFFFF2E43) : const Color(0xFF00FF66);
         comparisonBadge = "+$sym${topInc.diff.formatIndianCurrency()}";
         comparisonIsPositiveForUser = false;
       } else if (topInc != null) {
         heroValue = "+$sym${topInc.diff.formatIndianCurrency()} (+${topInc.pct.toStringAsFixed(1)}%)";
         heroSubtitle = "${topInc.category.icon} ${topInc.category.name} increased most vs $lastMonthName";
-        heroColor = const Color(0xFFFE0000);
+        heroColor = const Color(0xFFFF2E43);
         comparisonBadge = "+$sym${topInc.diff.formatIndianCurrency()}";
         comparisonIsPositiveForUser = false;
       } else if (topDec != null) {
         heroValue = "-$sym${topDec.diff.abs().formatIndianCurrency()} (-${topDec.pct.abs().toStringAsFixed(1)}%)";
         heroSubtitle = "${topDec.category.icon} ${topDec.category.name} decreased most vs $lastMonthName";
-        heroColor = const Color(0xFF00FE06);
+        heroColor = const Color(0xFF00FF66);
         comparisonBadge = "-$sym${topDec.diff.abs().formatIndianCurrency()}";
         comparisonIsPositiveForUser = true;
       } else {
@@ -1571,7 +1571,7 @@ class FinancialAiAssistant {
           icon: d.category.icon,
           amount: d.diff.abs(),
           percentage: d.pct.abs().clamp(0.0, 100.0),
-          color: d.diff > 0 ? const Color(0xFFFE0000) : const Color(0xFF00FE06),
+          color: d.diff > 0 ? const Color(0xFFFF2E43) : const Color(0xFF00FF66),
         );
       }).toList();
 
@@ -1672,7 +1672,7 @@ class FinancialAiAssistant {
       title: "Monthly Expense Comparison",
       heroValue: "$sign${diffPct.abs().toStringAsFixed(1)}%",
       heroSubtitle: isHigher ? "Spending increased vs last month" : "Spending decreased vs last month",
-      heroColor: isHigher ? const Color(0xFFFE0000) : const Color(0xFF00FE06),
+      heroColor: isHigher ? const Color(0xFFFF2E43) : const Color(0xFF00FF66),
       periodLabel: "$curMonthName vs $lastMonthName",
       comparisonBadge: "$sign${currency.symbol}${diff.abs().formatIndianCurrency()}",
       comparisonIsPositiveForUser: !isHigher,
@@ -1726,7 +1726,7 @@ class FinancialAiAssistant {
       title: "Top Expense: ${top.name}",
       heroValue: "${top.icon} ${currency.symbol}${top.amount.formatIndianCurrency()}",
       heroSubtitle: "${top.percentage.toStringAsFixed(1)}% of all expenses",
-      heroColor: const Color(0xFFFE0000),
+      heroColor: const Color(0xFFFF2E43),
       periodLabel: "Period: ${range.label}",
       categoryBreakdown: breakdown,
       insights: insights,
@@ -1782,7 +1782,7 @@ class FinancialAiAssistant {
         title: "Average Daily Balance",
         heroValue: "${dailyAvgActive < 0 ? '-' : ''}${currency.symbol}${dailyAvgActive.abs().formatIndianCurrency()}/day",
         heroSubtitle: dailyAvgActive >= 0 ? "Positive daily net cash flow" : "Negative daily net cash flow",
-        heroColor: dailyAvgActive < 0 ? const Color(0xFFFE0000) : Colors.white,
+        heroColor: dailyAvgActive < 0 ? const Color(0xFFFF2E43) : Colors.white,
         periodLabel: "Period: ${range.label}",
         insights: insights,
         matchedTransactions: inRangeTrans,
@@ -1799,7 +1799,7 @@ class FinancialAiAssistant {
         title: "Average Daily Income",
         heroValue: "${currency.symbol}${dailyAvgActive.formatIndianCurrency()}/day",
         heroSubtitle: "Based on $activeDays active earning days",
-        heroColor: const Color(0xFF00FE06),
+        heroColor: const Color(0xFF00FF66),
         periodLabel: "Period: ${range.label}",
         insights: insights,
         matchedTransactions: incomeTrans,
@@ -1961,7 +1961,7 @@ class FinancialAiAssistant {
           title: matchedCat != null ? "${matchedCat.icon} Predicted ${matchedCat.name} $typeLabel" : "Predicted $typeLabel for $nextMonthName",
           heroValue: "~${currency.symbol}${roughEstimate.formatIndianCurrency()}",
           heroSubtitle: "Preliminary estimate based on current pacing",
-          heroColor: isIncome ? const Color(0xFF00FE06) : const Color(0xFFFF9800),
+          heroColor: isIncome ? const Color(0xFF00FF66) : const Color(0xFFFF9800),
           periodLabel: "Forecast for $nextMonthName",
           isPrediction: true,
           predictionNote: "Notice: No past completed months recorded yet for this criteria. Projection is based on current month's pacing.",
@@ -2154,7 +2154,7 @@ class FinancialAiAssistant {
       title: title,
       heroValue: "~${currency.symbol}${forecastAvg.formatIndianCurrency()}",
       heroSubtitle: heroSubtitle,
-      heroColor: isIncome ? const Color(0xFF00FE06) : Colors.white,
+      heroColor: isIncome ? const Color(0xFF00FF66) : Colors.white,
       periodLabel: "Forecast for $nextMonthName",
       isPrediction: true,
       predictionNote: note,
@@ -2252,7 +2252,7 @@ class FinancialAiAssistant {
       title: title,
       heroValue: "~${currency.symbol}${projectedMonthEnd.formatIndianCurrency()}",
       heroSubtitle: subtitle,
-      heroColor: isIncome ? const Color(0xFF00FE06) : const Color(0xFFFE0000),
+      heroColor: isIncome ? const Color(0xFF00FF66) : const Color(0xFFFF2E43),
       periodLabel: "Month-end pacing forecast",
       isPrediction: true,
       predictionNote: note,

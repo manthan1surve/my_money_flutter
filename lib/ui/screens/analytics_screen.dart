@@ -18,10 +18,10 @@ import '../components/ask_your_money_section.dart';
 import '../../core/currency_format.dart';
 
 const List<Color> colors = [
-  Color(0xFFFE0000),
+  Color(0xFFFF2E43),
   Color(0xFFFFEB3B),
   Color(0xFF9C27B0),
-  Color(0xFF00FE06),
+  Color(0xFF00FF66),
   Color(0xFFE91E63),
   Color(0xFF00BCD4),
   Color(0xFFFF9800),
@@ -325,6 +325,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
                                 child: Text(
@@ -332,32 +333,38 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                   style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
                                 ),
                               ),
-                              GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    isNewToOld = !isNewToOld;
-                                  });
-                                },
-                                behavior: HitTestBehavior.opaque,
-                                child: Row(
-                                  children: [
-                                    Icon(isNewToOld ? Icons.arrow_downward : Icons.arrow_upward, color: Colors.white, size: 16),
-                                    const SizedBox(width: 4),
-                                    Text(isNewToOld ? "NEW TO OLD" : "OLD TO NEW", style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12, fontWeight: FontWeight.bold)),
-                                  ],
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      isNewToOld = !isNewToOld;
+                                    });
+                                  },
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Row(
+                                    children: [
+                                      Icon(isNewToOld ? Icons.arrow_downward : Icons.arrow_upward, color: Colors.white, size: 16),
+                                      const SizedBox(width: 4),
+                                      Text(isNewToOld ? "NEW TO OLD" : "OLD TO NEW", style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12, fontWeight: FontWeight.bold)),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              GestureDetector(
-                                onTap: () => Navigator.of(context).pop(),
-                                behavior: HitTestBehavior.opaque,
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
+                              const SizedBox(width: 10),
+                              Transform.translate(
+                                offset: const Offset(6, -6),
+                                child: GestureDetector(
+                                  onTap: () => Navigator.of(context).pop(),
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.1),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(Icons.close, color: Colors.white, size: 18),
                                   ),
-                                  child: const Icon(Icons.close, color: Colors.white, size: 18),
                                 ),
                               ),
                             ],
@@ -395,7 +402,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                   ...dayTrans.map((t) {
                                     final acc = accountMap[t.accountId];
                                     final sign = t.type == 'expense' ? '-' : '+';
-                                    final amountColor = t.type == 'expense' ? const Color(0xFFFE0000) : const Color(0xFF00FE06);
+                                    final amountColor = t.type == 'expense' ? const Color(0xFFFF2E43) : const Color(0xFF00FF66);
                                     return Padding(
                                       padding: const EdgeInsets.only(bottom: 16),
                                       child: Row(
@@ -547,7 +554,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                         _buildSmallSummaryCard(
                           "Net Balance", 
                           "${currency.symbol}${monthlyBalance.abs().formatIndianCurrency()}", 
-                          monthlyBalance < 0 ? const Color(0xFFFE0000) : Colors.white,
+                          monthlyBalance < 0 ? const Color(0xFFFF2E43) : Colors.white,
                           isBreathing: monthlyBalance < 0,
                           numericValue: monthlyBalance.abs(),
                           currencySymbol: currency.symbol,
@@ -556,7 +563,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                         _buildSmallSummaryCard(
                           "Total Income", 
                           "${currency.symbol}${_mIncome.formatIndianCurrency()}", 
-                          const Color(0xFF00FE06),
+                          const Color(0xFF00FF66),
                           numericValue: _mIncome,
                           currencySymbol: currency.symbol,
                         ),
@@ -564,7 +571,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                         _buildSmallSummaryCard(
                           "Total Expenses", 
                           "${currency.symbol}${_mExpense.formatIndianCurrency()}", 
-                          const Color(0xFFFE0000),
+                          const Color(0xFFFF2E43),
                           numericValue: _mExpense,
                           currencySymbol: currency.symbol,
                         ),
@@ -591,7 +598,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -609,7 +616,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                           child: avgBalance < 0
                                               ? BreathingText(
                                                   text: "${currency.symbol}${avgBalance.abs().formatIndianCurrency()}",
-                                                  color: const Color(0xFFFE0000),
+                                                  color: const Color(0xFFFF2E43),
                                                   fontSize: 17,
                                                 )
                                               : AnimatedNumberCounter(
@@ -624,7 +631,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                         ),
                                       ],
                                     ),
-                                    Divider(color: Colors.white.withValues(alpha: 0.07), height: 1),
+                                    Divider(color: Colors.white.withValues(alpha: 0.16), height: 1),
                                     Column(
                                       children: [
                                         Text(
@@ -639,7 +646,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                             value: _avgIncome,
                                             formatValue: (val) => "${currency.symbol}${val.formatIndianCurrency()}",
                                             style: GoogleFonts.inter(
-                                              color: const Color(0xFF00FE06),
+                                              color: const Color(0xFF00FF66),
                                               fontSize: 17,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -647,7 +654,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                         ),
                                       ],
                                     ),
-                                    Divider(color: Colors.white.withValues(alpha: 0.07), height: 1),
+                                    Divider(color: Colors.white.withValues(alpha: 0.16), height: 1),
                                     Column(
                                       children: [
                                         Text(
@@ -662,7 +669,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                             value: _avgExpense,
                                             formatValue: (val) => "${currency.symbol}${val.formatIndianCurrency()}",
                                             style: GoogleFonts.inter(
-                                              color: const Color(0xFFFE0000),
+                                              color: const Color(0xFFFF2E43),
                                               fontSize: 17,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -756,7 +763,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -778,7 +785,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                       curve: Curves.easeInOut,
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(12),
-                                        color: _analysisType == 'expense' ? const Color(0xFFFE0000) : const Color(0xFF00FE06),
+                                        color: _analysisType == 'expense' ? const Color(0xFFFF2E43) : const Color(0xFF00FF66),
                                       ),
                                     ),
                                     AnimatedPositioned(
@@ -801,7 +808,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                             _analysisType == 'expense' ? Icons.arrow_downward : Icons.arrow_upward,
                                             key: ValueKey(_analysisType),
                                             size: 9,
-                                            color: _analysisType == 'expense' ? const Color(0xFFFE0000) : const Color(0xFF00FE06),
+                                            color: _analysisType == 'expense' ? const Color(0xFFFF2E43) : const Color(0xFF00FF66),
                                           ),
                                         ),
                                       ),
@@ -914,8 +921,8 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                                       amountText,
                                                       style: GoogleFonts.inter(
                                                         color: _analysisType == 'expense' 
-                                                            ? const Color(0xFFFE0000) 
-                                                            : const Color(0xFF00FE06),
+                                                            ? const Color(0xFFFF2E43) 
+                                                            : const Color(0xFF00FF66),
                                                         fontSize: 14,
                                                         fontWeight: FontWeight.w600,
                                                       ),
@@ -979,7 +986,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                       ),
                                     ),
                                     if (index < _chartData.length - 1)
-                                      const Divider(color: Color(0x15FFFFFF), height: 1),
+                                      const Divider(color: Color(0x2EFFFFFF), height: 1),
                                   ],
                                 ),
                               ),
@@ -1008,7 +1015,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1064,7 +1071,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                     Text(
                                       '${currency.symbol}${periodTotal.formatIndianCurrency()}',
                                       style: GoogleFonts.inter(
-                                        color: _analysisType == 'expense' ? const Color(0xFFFE0000) : const Color(0xFF00FE06),
+                                        color: _analysisType == 'expense' ? const Color(0xFFFF2E43) : const Color(0xFF00FF66),
                                         fontSize: 24,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: 0.5,
@@ -1085,7 +1092,7 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
                                   child: CustomLineChart(
                                     data: _trendGraph,
                                     maxAmount: _maxTrendAmount,
-                                    color: _analysisType == 'expense' ? const Color(0xFFFE0000) : const Color(0xFF00FE06),
+                                    color: _analysisType == 'expense' ? const Color(0xFFFF2E43) : const Color(0xFF00FF66),
                                     currencySymbol: currency.symbol,
                                     showAllLabels: _trendPeriod != '1m',
                                     isExpense: _analysisType == 'expense',
@@ -1190,8 +1197,8 @@ class _AnalyticsScreenState extends BaseScreenState<AnalyticsScreen> {
   }) {
     final isNegative = totalNetWorth < 0;
     final valueColor = isNegative
-        ? const Color(0xFFFE0000)
-        : (totalNetWorth > 0 ? const Color(0xFF00FE06) : Colors.white);
+        ? const Color(0xFFFF2E43)
+        : (totalNetWorth > 0 ? const Color(0xFF00FF66) : Colors.white);
     final pillTextColor = isNegative
         ? const Color(0xFFD90000)
         : (totalNetWorth > 0 ? const Color(0xFF00A804) : Colors.black87);
@@ -1359,11 +1366,11 @@ class _SolidCard extends BaseCardWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: const Color(0xFF0C1214).withValues(alpha: 0.62),
+        color: Colors.black,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.12),
-          width: 1.5,
+          color: Colors.white.withValues(alpha: 0.15),
+          width: 1.25,
         ),
       ),
       child: cardChild,
@@ -1460,8 +1467,8 @@ _AnalyticsComputeResult _computeAnalyticsIsolate(_AnalyticsComputeInput input) {
   
   chartData.sort((a, b) => (b['amount'] as num).compareTo(a['amount'] as num));
   final List<Color> colors = [
-    const Color(0xFFFE0000), const Color(0xFFFFEB3B), const Color(0xFF9C27B0), 
-    const Color(0xFF00FE06), const Color(0xFFE91E63), const Color(0xFF00BCD4), 
+    const Color(0xFFFF2E43), const Color(0xFFFFEB3B), const Color(0xFF9C27B0), 
+    const Color(0xFF00FF66), const Color(0xFFE91E63), const Color(0xFF00BCD4), 
     const Color(0xFFFF9800), const Color(0xFF3F51B5),
   ];
   for (int i = 0; i < chartData.length; i++) {

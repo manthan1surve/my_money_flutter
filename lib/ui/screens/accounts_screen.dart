@@ -258,9 +258,9 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
       height: 48,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFF0C1214).withValues(alpha: 0.65),
+        color: Colors.black,
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -403,7 +403,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
               child: _buildDebtSummaryStat(
                 label: 'To Receive',
                 value: '$sym${totalLent.formatIndianCurrency()}',
-                color: const Color(0xFF00FE06),
+                color: const Color(0xFF00FF66),
               ),
             ),
             Container(
@@ -415,7 +415,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
               child: _buildDebtSummaryStat(
                 label: 'You Owe',
                 value: '$sym${totalBorrowed.formatIndianCurrency()}',
-                color: const Color(0xFFFE0000),
+                color: const Color(0xFFFF2E43),
               ),
             ),
             Container(
@@ -428,8 +428,8 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                 label: 'Net',
                 value: '${netPosition < 0 ? '-' : ''}$sym${netPosition.abs().formatIndianCurrency()}',
                 color: netPosition > 0
-                    ? const Color(0xFF00FE06)
-                    : (netPosition < 0 ? const Color(0xFFFE0000) : Colors.white),
+                    ? const Color(0xFF00FF66)
+                    : (netPosition < 0 ? const Color(0xFFFF2E43) : Colors.white),
               ),
             ),
           ],
@@ -464,12 +464,12 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 11),
                       decoration: BoxDecoration(
                         color: _debtType == 'lent'
-                            ? const Color(0xFF00FE06).withValues(alpha: 0.18)
+                            ? const Color(0xFF00FF66).withValues(alpha: 0.18)
                             : Colors.white.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(100),
                         border: Border.all(
                           color: _debtType == 'lent'
-                              ? const Color(0xFF00FE06).withValues(alpha: 0.6)
+                              ? const Color(0xFF00FF66).withValues(alpha: 0.6)
                               : Colors.white.withValues(alpha: 0.1),
                         ),
                       ),
@@ -477,7 +477,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                       child: Text(
                         'I Lent',
                         style: GoogleFonts.inter(
-                          color: _debtType == 'lent' ? const Color(0xFF00FE06) : Colors.white70,
+                          color: _debtType == 'lent' ? const Color(0xFF00FF66) : Colors.white70,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -495,12 +495,12 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 11),
                       decoration: BoxDecoration(
                         color: _debtType == 'borrowed'
-                            ? const Color(0xFFFE0000).withValues(alpha: 0.18)
+                            ? const Color(0xFFFF2E43).withValues(alpha: 0.18)
                             : Colors.white.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(100),
                         border: Border.all(
                           color: _debtType == 'borrowed'
-                              ? const Color(0xFFFE0000).withValues(alpha: 0.6)
+                              ? const Color(0xFFFF2E43).withValues(alpha: 0.6)
                               : Colors.white.withValues(alpha: 0.1),
                         ),
                       ),
@@ -508,7 +508,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                       child: Text(
                         'I Borrowed',
                         style: GoogleFonts.inter(
-                          color: _debtType == 'borrowed' ? const Color(0xFFFE0000) : Colors.white70,
+                          color: _debtType == 'borrowed' ? const Color(0xFFFF2E43) : Colors.white70,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -561,7 +561,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                   Switch.adaptive(
                     value: _adjustAccountBalance,
                     onChanged: (val) => setState(() => _adjustAccountBalance = val),
-                    activeThumbColor: const Color(0xFF00FE06),
+                    activeThumbColor: const Color(0xFF00FF66),
                   ),
                 ],
               ),
@@ -739,7 +739,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
     final isSettled = !group.hasOpenEntries || net.abs() <= 0.009 && group.lentRemaining == 0 && group.borrowedRemaining == 0;
     final Color statusColor = isSettled
         ? Colors.white54
-        : (net >= 0 ? const Color(0xFF00FE06) : const Color(0xFFFE0000));
+        : (net >= 0 ? const Color(0xFF00FF66) : const Color(0xFFFF2E43));
     final String statusLabel = isSettled
         ? 'Settled'
         : (net > 0
@@ -760,9 +760,9 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF0C1214).withValues(alpha: 0.60),
+            color: Colors.black,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
           ),
           child: Row(
             children: [
@@ -873,7 +873,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
             final hasOpen = openDebts.isNotEmpty;
             final netColor = !hasOpen
                 ? Colors.white54
-                : (net >= 0 ? const Color(0xFF00FE06) : const Color(0xFFFE0000));
+                : (net >= 0 ? const Color(0xFF00FF66) : const Color(0xFFFF2E43));
             final netLabel = !hasOpen
                 ? 'All settled'
                 : (net > 0
@@ -930,16 +930,16 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF00FE06).withValues(alpha: 0.18),
+                                        color: const Color(0xFF00FF66).withValues(alpha: 0.18),
                                         borderRadius: BorderRadius.circular(100),
                                         border: Border.all(
-                                          color: const Color(0xFF00FE06).withValues(alpha: 0.45),
+                                          color: const Color(0xFF00FF66).withValues(alpha: 0.45),
                                         ),
                                       ),
                                       child: Text(
                                         'Settle All',
                                         style: GoogleFonts.inter(
-                                          color: const Color(0xFF00FE06),
+                                          color: const Color(0xFF00FF66),
                                           fontSize: 13,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -961,7 +961,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                               final isLent = d.type == 'lent';
                               final color = d.isSettled
                                   ? Colors.white60
-                                  : (isLent ? const Color(0xFF00FE06) : const Color(0xFFFE0000));
+                                  : (isLent ? const Color(0xFF00FF66) : const Color(0xFFFF2E43));
                               final dateLabel = _debtDateFormat.format(
                                 DateTime.fromMillisecondsSinceEpoch(d.date),
                               );
@@ -1037,12 +1037,12 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                                               width: 38,
                                               height: 38,
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFFFE0000).withValues(alpha: 0.14),
+                                                color: const Color(0xFFFF2E43).withValues(alpha: 0.14),
                                                 shape: BoxShape.circle,
                                               ),
                                               child: const Icon(
                                                 Icons.delete_outline_rounded,
-                                                color: Color(0xFFFE0000),
+                                                color: Color(0xFFFF2E43),
                                                 size: 19,
                                               ),
                                             ),
@@ -1103,9 +1103,9 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                                             child: _buildDebtActionPill(
                                               icon: Icons.check_circle_outline_rounded,
                                               label: 'Settle',
-                                              color: const Color(0xFF00FE06),
-                                              backgroundColor: const Color(0xFF00FE06).withValues(alpha: 0.15),
-                                              borderColor: const Color(0xFF00FE06).withValues(alpha: 0.45),
+                                              color: const Color(0xFF00FF66),
+                                              backgroundColor: const Color(0xFF00FF66).withValues(alpha: 0.15),
+                                              borderColor: const Color(0xFF00FF66).withValues(alpha: 0.45),
                                               fontWeight: FontWeight.w700,
                                               onTap: () async {
                                                 await provider.recordDebtPayment(
@@ -1126,9 +1126,9 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                                             child: _buildDebtActionPill(
                                               icon: Icons.delete_outline_rounded,
                                               label: 'Delete',
-                                              color: const Color(0xFFFE0000),
-                                              backgroundColor: const Color(0xFFFE0000).withValues(alpha: 0.12),
-                                              borderColor: const Color(0xFFFE0000).withValues(alpha: 0.30),
+                                              color: const Color(0xFFFF2E43),
+                                              backgroundColor: const Color(0xFFFF2E43).withValues(alpha: 0.12),
+                                              borderColor: const Color(0xFFFF2E43).withValues(alpha: 0.30),
                                               fontWeight: FontWeight.w600,
                                               onTap: () async {
                                                 await provider.deleteDebt(d.id);
@@ -1142,9 +1142,9 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
                                               child: _buildDebtActionPill(
                                                 icon: Icons.money_off_rounded,
                                                 label: 'Bad Debt',
-                                                color: const Color(0xFFFF9F0A),
-                                                backgroundColor: const Color(0xFFFF9F0A).withValues(alpha: 0.14),
-                                                borderColor: const Color(0xFFFF9F0A).withValues(alpha: 0.42),
+                                                color: const Color(0xFFFFB020),
+                                                backgroundColor: const Color(0xFFFFB020).withValues(alpha: 0.14),
+                                                borderColor: const Color(0xFFFFB020).withValues(alpha: 0.42),
                                                 fontWeight: FontWeight.w700,
                                                 onTap: () async {
                                                   final confirmed = await _confirmBadDebtWriteOff(
@@ -1300,7 +1300,7 @@ class _AccountsScreenState extends BaseScreenState<AccountsScreen> {
             child: Text(
               'Write Off',
               style: GoogleFonts.inter(
-                color: const Color(0xFFFF9F0A),
+                color: const Color(0xFFFFB020),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1517,7 +1517,7 @@ class _AccountItemWidgetState extends State<_AccountItemWidget>
                       padding: const EdgeInsets.only(left: 28, right: 18),
                       margin: const EdgeInsets.symmetric(vertical: 4.0),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFE0000),
+                        color: const Color(0xFFFF2E43),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       alignment: Alignment.centerRight,
@@ -1537,9 +1537,9 @@ class _AccountItemWidgetState extends State<_AccountItemWidget>
                     child: Container(
                       padding: const EdgeInsets.all(16.0),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0C1214).withValues(alpha: 0.60),
+                        color: Colors.black,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
                       ),
                       child: Row(
                         children: [
@@ -1609,14 +1609,14 @@ class _AccountItemWidgetState extends State<_AccountItemWidget>
                                   height: 36,
                                   decoration: BoxDecoration(
                                     color: _isDeleteRevealed
-                                        ? const Color(0xFFFE0000).withValues(alpha: 0.2)
+                                        ? const Color(0xFFFF2E43).withValues(alpha: 0.2)
                                         : Colors.white.withValues(alpha: 0.05),
                                     shape: BoxShape.circle,
                                   ),
                                   alignment: Alignment.center,
                                   child: Icon(
                                     _isDeleteRevealed ? Icons.arrow_forward_ios : Icons.close,
-                                    color: _isDeleteRevealed ? const Color(0xFFFE0000) : Colors.white70,
+                                    color: _isDeleteRevealed ? const Color(0xFFFF2E43) : Colors.white70,
                                     size: 18,
                                   ),
                                 ),

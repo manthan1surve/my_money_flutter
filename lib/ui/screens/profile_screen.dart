@@ -652,18 +652,18 @@ class _ProfileScreenState extends BaseScreenState<ProfileScreen> with WidgetsBin
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 15),
               decoration: BoxDecoration(
-                color: const Color(0x1AFE0000),
+                color: const Color(0x1AFF2E43),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0x33FE0000)),
+                border: Border.all(color: const Color(0x33FF2E43)),
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.logout, color: Color(0xFFFE0000), size: 22),
+                  Icon(Icons.logout, color: Color(0xFFFF2E43), size: 22),
                   SizedBox(width: 10),
                   Text(
                     'Logout',
-                    style: TextStyle(color: Color(0xFFFE0000), fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: Color(0xFFFF2E43), fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),

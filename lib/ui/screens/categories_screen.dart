@@ -117,9 +117,9 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
                     width: 220,
                     height: 50,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0C1214).withValues(alpha: 0.60),
+                      color: Colors.black,
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
                     ),
                     child: Stack(
                       children: [
@@ -161,7 +161,7 @@ class _CategoriesScreenState extends BaseScreenState<CategoriesScreen> {
                                     style: GoogleFonts.inter(
                                       fontSize: 14,
                                       fontWeight: _type == 'expense' ? FontWeight.w700 : FontWeight.w600,
-                                      color: _type == 'expense' ? const Color(0xFFFE0000) : Colors.white.withValues(alpha: 0.65),
+                                      color: _type == 'expense' ? const Color(0xFFFF2E43) : Colors.white.withValues(alpha: 0.65),
                                     ),
                                     child: const Text('Expense'),
                                   ),
@@ -479,7 +479,7 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget>
                         margin: const EdgeInsets.symmetric(vertical: 2.0),
                         padding: const EdgeInsets.only(left: 20, right: 16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFE0000),
+                          color: const Color(0xFFFF2E43),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         alignment: Alignment.centerRight,
@@ -504,10 +504,10 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget>
                   child: Container(
                     padding: const EdgeInsets.all(16.0),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0C1214).withValues(alpha: 0.60),
+                      color: Colors.black,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.10),
+                        color: Colors.white.withValues(alpha: 0.15),
                       ),
                     ),
                     child: Row(
@@ -560,14 +560,14 @@ class _CategoryItemWidgetState extends State<_CategoryItemWidget>
                             height: 36,
                             decoration: BoxDecoration(
                               color: _isDeleteRevealed
-                                  ? const Color(0xFFFE0000).withValues(alpha: 0.2)
+                                  ? const Color(0xFFFF2E43).withValues(alpha: 0.2)
                                   : Colors.white.withValues(alpha: 0.06),
                               shape: BoxShape.circle,
                             ),
                             alignment: Alignment.center,
                             child: Icon(
                               _isDeleteRevealed ? Icons.arrow_forward_ios : Icons.close,
-                              color: _isDeleteRevealed ? const Color(0xFFFE0000) : Colors.white70,
+                              color: _isDeleteRevealed ? const Color(0xFFFF2E43) : Colors.white70,
                               size: 16,
                             ),
                           ),

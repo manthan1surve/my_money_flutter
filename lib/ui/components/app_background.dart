@@ -148,7 +148,7 @@ class _AppBackgroundState extends State<AppBackground>
     }
 
     return ColoredBox(
-      color: const Color(0xFF0C1214),
+      color: Colors.black,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -198,76 +198,23 @@ class _StaticAtmosphereStack extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Base Layer: Dark petrol teal texture
-        const Image(
-          image: AssetImage('assets/dark_teal_bg.jpg'),
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.medium,
-        ),
+        // Base Layer: Pure black edges
+        const ColoredBox(color: Colors.black),
 
-        // Atmospheric Layer 1: Muted Petrol Teal glow (#174044)
+        // Centered Purple Spotlight (#7306DC) with #3B0A75 mid-stop to prevent OLED banding
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: const Alignment(-0.35, 0.78),
-                radius: 1.25,
+                center: const Alignment(0.0, 0.05),
+                radius: 1.18,
                 colors: [
-                  const Color(0xFF174044).withValues(alpha: 0.24),
+                  const Color(0xFF7306DC).withValues(alpha: 0.68),
+                  const Color(0xFF3B0A75).withValues(alpha: 0.52),
+                  const Color(0xFF3B0A75).withValues(alpha: 0.18),
                   Colors.transparent,
                 ],
-                stops: const [0.0, 0.75],
-              ),
-            ),
-          ),
-        ),
-
-        // Atmospheric Layer 2: Soft Turquoise glow (#24615F)
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.70, 0.82),
-                radius: 1.05,
-                colors: [
-                  const Color(0xFF24615F).withValues(alpha: 0.22),
-                  Colors.transparent,
-                ],
-                stops: const [0.0, 0.70],
-              ),
-            ),
-          ),
-        ),
-
-        // Atmospheric Layer 3: Deep Blue-Green Top Haze (#102326)
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.15, -0.85),
-                radius: 0.90,
-                colors: [
-                  const Color(0xFF102326).withValues(alpha: 0.19),
-                  Colors.transparent,
-                ],
-                stops: const [0.0, 0.75],
-              ),
-            ),
-          ),
-        ),
-
-        // Subtle Darkening Vignette: Preserves high contrast in center & top
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.0, -0.2),
-                radius: 0.85,
-                colors: [
-                  const Color(0xFF0C1214).withValues(alpha: 0.38),
-                  Colors.transparent,
-                ],
-                stops: const [0.0, 1.0],
+                stops: const [0.0, 0.48, 0.78, 1.0],
               ),
             ),
           ),

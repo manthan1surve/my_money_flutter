@@ -371,14 +371,20 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                   } else if (_type == 'transfer') {
                     leftPos = 3.0 + pillWidth * 2;
                   }
-                  return DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF121212).withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(30),
-                      border:
-                          Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                    ),
-                    child: Stack(
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.30),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Stack(
                       children: [
                         AnimatedPositioned(
                           duration: const Duration(milliseconds: 300),
@@ -417,7 +423,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                                           ? FontWeight.w700
                                           : FontWeight.w600,
                                       color: _type == 'expense'
-                                          ? const Color(0xFFFE0000)
+                                          ? const Color(0xFFFF2E43)
                                           : Colors.white.withValues(alpha: 0.65),
                                     ),
                                     child: const Text('Expense'),
@@ -472,6 +478,8 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                           ],
                         ),
                       ],
+                        ),
+                      ),
                     ),
                   );
                 },
@@ -569,34 +577,40 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                             child: TactileScale(
                               pressedScale: 0.95,
                               onTap: _pickDateOnly,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 13),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF161616)
-                                      .withValues(alpha: 0.85),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                      color: Colors.white
-                                          .withValues(alpha: 0.10)),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.calendar_month_rounded,
-                                        color:
-                                            Colors.white.withValues(alpha: 0.7),
-                                        size: 16),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      DateFormat('MMM dd, yyyy')
-                                          .format(_selectedDate),
-                                      style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: BackdropFilter(
+                                  filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 13),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.05),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(alpha: 0.30),
+                                        width: 1.5,
+                                      ),
                                     ),
-                                  ],
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.calendar_month_rounded,
+                                            color:
+                                                Colors.white.withValues(alpha: 0.7),
+                                            size: 16),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          DateFormat('MMM dd, yyyy')
+                                              .format(_selectedDate),
+                                          style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -606,34 +620,40 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                           TactileScale(
                             pressedScale: 0.95,
                             onTap: _pickTimeOnly,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 13),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF161616)
-                                    .withValues(alpha: 0.85),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                    color:
-                                        Colors.white.withValues(alpha: 0.10)),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.access_time_rounded,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.7),
-                                      size: 16),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    DateFormat('hh:mm a')
-                                        .format(_selectedDate),
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: BackdropFilter(
+                                filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 13),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.05),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(alpha: 0.30),
+                                      width: 1.5,
+                                    ),
                                   ),
-                                ],
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.access_time_rounded,
+                                          color:
+                                              Colors.white.withValues(alpha: 0.7),
+                                          size: 16),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        DateFormat('hh:mm a')
+                                            .format(_selectedDate),
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ),
